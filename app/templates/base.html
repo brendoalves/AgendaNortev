@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/MarkerCluster.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
 {% block estilos %}{% endblock %}
 </head>
@@ -25,6 +26,7 @@
       <a href="{{ url_for('site.como_funciona') }}" {% if request.endpoint == 'site.como_funciona' %}aria-current="page"{% endif %}>Como funciona</a>
       <a href="{{ url_for('site.corretor') }}" {% if request.endpoint == 'site.corretor' %}aria-current="page"{% endif %}>Para corretores</a>
       <a href="{{ url_for('site.sobre') }}" {% if request.endpoint == 'site.sobre' %}aria-current="page"{% endif %}>Quem somos</a>
+      <a href="{{ url_for('portal.favoritos') }}" class="fav-link" aria-label="Favoritos" title="Favoritos" style="display:inline-flex;align-items:center;gap:.3rem">{{ ic('coracao') }}<span id="contaFav" class="cont-fav" {% if not n_favoritos %}hidden{% endif %}>{{ n_favoritos }}</span></a>
       {% if usuario %}<a href="{{ url_for('portal.painel') }}" class="usuario"><span class="avatar">{{ usuario.iniciais }}</span>{{ usuario.primeiro_nome }}</a>
       {% else %}<a href="{{ url_for('conta.entrar') }}" class="entrar">{{ ic('pessoas') }}Entrar</a>{% endif %}
     </nav>
@@ -47,6 +49,7 @@
 <a class="zap" href="https://wa.me/{{ whatsapp }}?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20falar%20sobre%20um%20im%C3%B3vel." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">{{ ic('whatsapp') }}</a>
 {% endblock %}
 <script src="{{ url_for('static', filename='vendor/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/leaflet.markercluster.js') }}"></script>
 <script src="{{ url_for('static', filename='js/site.js') }}"></script>
 <script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
 {% block scripts %}{% endblock %}

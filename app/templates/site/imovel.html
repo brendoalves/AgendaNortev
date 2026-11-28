@@ -60,7 +60,7 @@
       <div class="titulo">
         <div class="rotulo">{{ im.tipo }} · {{ 'Mobiliado' if im.mobiliado else 'Sem mobília' }}{% if im.aceita_pets %} · Aceita pets{% endif %} · Cód. {{ im.codigo }}</div>
         <h1 style="margin-top:.4rem">{{ im.titulo }}</h1>
-        <div class="onde">{{ ic('pino') }}{{ im.endereco }} · {{ im.bairro }}, {{ im.cidade }} — {{ im.uf }}</div>
+        <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center"><div class="onde">{{ ic('pino') }}{{ im.endereco }} · {{ im.bairro }}, {{ im.cidade }} — {{ im.uf }}</div><button class="compartilhar" type="button" onclick="SITE.compartilhar({{ im.titulo|tojson }})">{{ ic('plug') }}Compartilhar</button></div>
       </div>
       <div class="fatos">
         <div>{{ ic('area') }}<b>{{ im.area }} m²</b><span>área útil</span></div>
@@ -106,10 +106,10 @@
         <p class="pequeno suave" style="margin-top:.9rem">Sem fiador: aceitamos seguro-fiança, caução de 3 meses ou título de capitalização.</p>
       </div>
       {% set resp = im.corretor or im.dono %}
-      <div class="corretor"><span class="avatar">{{ resp.iniciais if resp else 'MR' }}</span><div><b>{{ resp.nome if resp else 'Equipe ' ~ marca }}</b><span>{{ (resp.creci if resp and resp.creci else creci_empresa) }} · responsável pelo anúncio</span></div></div>
+      <div class="corretor"><span class="avatar">{{ resp.iniciais if resp else 'MR' }}</span><div><b>{{ resp.nome if resp else 'Equipe ' ~ marca }}</b><span>{{ (resp.creci if resp and resp.creci else creci_empresa) }} · responsável pelo anúncio</span>{% if resp and resp.verificado %}<div class="verificado">{{ ic('escudo') }}Identidade verificada</div>{% endif %}</div></div>
     </aside>
   </div>
-  <section class="secao" style="padding-bottom:4rem"><div class="secao-cabeca"><div><div class="rotulo">Você também pode gostar</div><h2>Imóveis parecidos</h2></div></div><div class="grade-3">{% for s in similares %}{{ cartao(s) }}{% endfor %}</div></section>
+  <section class="secao" style="padding-bottom:4rem"><div class="secao-cabeca"><div><div class="rotulo">Você também pode gostar</div><h2>Imóveis parecidos</h2></div></div><div class="grade-3 revelar">{% for s in similares %}{{ cartao(s) }}{% endfor %}</div></section>
 </div>
 {% endblock %}
 {% block scripts %}

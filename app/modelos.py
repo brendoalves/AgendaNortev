@@ -20,6 +20,7 @@ class Usuario(db.Model):
     papel = db.Column(db.String(20), default="inquilino")  # inquilino | proprietario | corretor | admin
     senha_hash = db.Column(db.String(255), nullable=False)
     creci = db.Column(db.String(40))
+    verificado = db.Column(db.Boolean, default=False)  # identidade conferida pela equipe (selo "Anunciante verificado")
     criado_em = db.Column(db.DateTime, default=agora)
     multcrm_contato_id = db.Column(db.Integer)  # id do contato no MultCRM, quando sincronizado
 
@@ -278,5 +279,25 @@ class EventoCRM(db.Model):
     def payload(self):
         try:
             return json.loads(self.payload_json)
+        except ValueError:
+            return {}
+
+
+class AlertaBusca(db.Model):
+    """Alerta de busca: o interessado recebe novidades que batem com os filtros (como nos grandes portais)."""
+    __tablename__ = "alertas_busca"
+    id = db.Column(db.Integer, primary_key=True)
+    contato_id = db.Column(db.Integer, db.ForeignKey("contatos.id"), nullable=False)
+    filtros_json = db.Column(db.Text, default="{}")
+    descricao = db.Column(db.String(200))
+    frequencia = db.Column(db.String(20), default="diaria")  # imediata | diaria | semanal
+    ativo = db.Column(db.Boolean, default=True)
+    criado_em = db.Column(db.DateTime, default=agora)
+    contato = db.relationship("Contato")
+
+    @property
+    def filtros(self):
+        try:
+            return json.loads(self.filtros_json or "{}")
         except ValueError:
             return {}

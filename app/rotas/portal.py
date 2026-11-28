@@ -7,7 +7,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from .. import db
 from ..dados_demo import BAIRROS, COMODIDADES, TIPOS, sugerir_preco
 from ..integracoes import multcrm
-from ..modelos import CadastroCorretor, Contato, Documento, EventoCRM, Foto, Imovel, Mensagem, Proposta, Visita
+from ..modelos import AlertaBusca, CadastroCorretor, Contato, Documento, EventoCRM, Foto, Imovel, Mensagem, Proposta, Visita
 from ..utilitarios import confere_csrf, exige_login, exige_papel, salvar_foto, usuario_atual
 
 bp = Blueprint("portal", __name__)
@@ -76,7 +76,20 @@ def painel():
     props = propostas_q().filter_by(status="em_analise").order_by(Proposta.criado_em.desc()).limit(3).all()
     imoveis = meus_imoveis().limit(4).all() if u.anuncia else []
     favs = u.favoritos.limit(3).all() if not u.anuncia else []
-    return render_template("portal/painel.html", proximas=proximas, props=props, imoveis=imoveis, favs=favs)
+    alertas = AlertaBusca.query.filter(AlertaBusca.contato_id.in_([c.id for c in _contato_meu()]), AlertaBusca.ativo.is_(True)).all()
+    return render_template("portal/painel.html", proximas=proximas, props=props, imoveis=imoveis, favs=favs, alertas=alertas)
+
+
+@bp.post("/alertas/<int:alerta_id>/remover")
+@exige_login
+def remover_alerta(alerta_id):
+    confere_csrf()
+    a = db.session.get(AlertaBusca, alerta_id) or abort(404)
+    if a.contato_id not in [c.id for c in _contato_meu()] and not usuario_atual().e_admin:
+        abort(403)
+    a.ativo = False; db.session.commit()
+    flash("Alerta removido.", "ok")
+    return redirect(url_for("portal.painel"))
 
 
 @bp.route("/imoveis")
@@ -286,7 +299,8 @@ def integracao():
     eventos = EventoCRM.query.order_by(EventoCRM.id.desc()).limit(100).all()
     resumo = {s: EventoCRM.query.filter_by(status=s).count() for s in ("pendente", "enviado", "erro", "ignorado")}
     contatos = Contato.query.order_by(Contato.criado_em.desc()).limit(50).all()
-    return render_template("portal/integracao.html", eventos=eventos, resumo=resumo, contatos=contatos)
+    alertas = AlertaBusca.query.filter_by(ativo=True).order_by(AlertaBusca.criado_em.desc()).limit(50).all()
+    return render_template("portal/integracao.html", eventos=eventos, resumo=resumo, contatos=contatos, alertas=alertas)
 
 
 @bp.route("/corretores", methods=["GET", "POST"])

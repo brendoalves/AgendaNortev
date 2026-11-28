@@ -34,12 +34,15 @@
     <button class="pilula" type="button" id="btnMais" aria-expanded="false" onclick="mais()">{{ ic('filtro') }}<span style="padding:.55rem .2rem">Mais filtros</span></button>
     <a class="botao botao--fantasma botao--pequeno" href="{{ url_for('site.imoveis') }}">Limpar</a>
   </div>
-  <div class="mais" id="mais" {% if not (filtros.vagas or filtros.area_min or filtros.mobiliado or filtros.pets or filtros.favoritos) %}hidden{% endif %}>
+  <div class="mais" id="mais" {% if not (filtros.vagas or filtros.banheiros or filtros.area_min or filtros.mobiliado or filtros.pets or filtros.favoritos or filtros.proprietario) %}hidden{% endif %}>
     <div class="container">
+      <label class="pilula {{ 'ativa' if filtros.banheiros }}">{{ ic('banho') }}<select name="banheiros"><option value="">Banheiros</option>{% for n in [1,2,3] %}<option value="{{ n }}" {{ 'selected' if filtros.banheiros == n }}>{{ n }}+</option>{% endfor %}</select></label>
       <label class="pilula {{ 'ativa' if filtros.vagas }}">{{ ic('carro') }}<select name="vagas"><option value="">Vagas</option>{% for n in [1,2,3] %}<option value="{{ n }}" {{ 'selected' if filtros.vagas == n }}>{{ n }}+</option>{% endfor %}</select></label>
       <label class="pilula {{ 'ativa' if filtros.area_min }}">{{ ic('area') }}<input name="area_min" type="number" min="0" step="10" placeholder="Área mínima (m²)" value="{{ filtros.area_min or '' }}"></label>
       <label class="check"><input type="checkbox" name="mobiliado" value="1" {{ 'checked' if filtros.mobiliado }}> Mobiliado</label>
       <label class="check"><input type="checkbox" name="pets" value="1" {{ 'checked' if filtros.pets }}> Aceita pets</label>
+      <label class="check"><input type="checkbox" name="proprietario" value="1" {{ 'checked' if filtros.proprietario }}> Direto com o proprietário</label>
+      {% if filtros.comodidade %}<input type="hidden" name="comodidade" value="{{ filtros.comodidade }}">{% endif %}
       {% if usuario %}<label class="check"><input type="checkbox" name="favoritos" value="1" {{ 'checked' if filtros.favoritos }}> Só favoritos</label>{% endif %}
     </div>
   </div>
@@ -50,12 +53,27 @@
 <div class="layout" id="layout" data-ver="lista">
   <section class="resultados" aria-live="polite">
     <div class="resultados-cabeca">
-      <h1 id="contagem">{% if imoveis %}{{ imoveis|length }} {{ 'imóvel' if imoveis|length == 1 else 'imóveis' }} para alugar{% else %}Nenhum imóvel encontrado{% endif %}</h1>
+      <h1 id="contagem">{% if total %}{{ total }} {{ descricao|lower }}{% else %}Nenhum imóvel encontrado{% endif %}</h1>
       <label class="pequeno suave">Ordenar <select id="selOrdem">{% for v,r in [('rel','Relevância'),('menor','Menor preço'),('maior','Maior preço'),('area','Maior área'),('novo','Mais recentes')] %}<option value="{{ v }}" {{ 'selected' if filtros.ordem == v }}>{{ r }}</option>{% endfor %}</select></label>
     </div>
-    <div class="chips-ativos">{% if filtros.bairro %}<span class="chip ligado">{{ filtros.bairro }}</span>{% endif %}{% if filtros.tipo %}<span class="chip ligado">{{ filtros.tipo }}</span>{% endif %}{% if filtros.preco_max %}<span class="chip ligado">até {{ filtros.preco_max|brl }}</span>{% endif %}{% if filtros.quartos %}<span class="chip ligado">{{ filtros.quartos }}+ quartos</span>{% endif %}{% if filtros.vagas %}<span class="chip ligado">{{ filtros.vagas }}+ vagas</span>{% endif %}{% if filtros.area_min %}<span class="chip ligado">≥ {{ filtros.area_min }} m²</span>{% endif %}{% if filtros.mobiliado %}<span class="chip ligado">Mobiliado</span>{% endif %}{% if filtros.pets %}<span class="chip ligado">Aceita pets</span>{% endif %}{% if filtros.favoritos %}<span class="chip ligado">Favoritos</span>{% endif %}{% if filtros.bbox %}<span class="chip ligado">Área do mapa</span>{% endif %}</div>
+    <div class="chips-ativos">{% if filtros.bairro %}<span class="chip ligado">{{ filtros.bairro }}</span>{% endif %}{% if filtros.tipo %}<span class="chip ligado">{{ filtros.tipo }}</span>{% endif %}{% if filtros.preco_max %}<span class="chip ligado">até {{ filtros.preco_max|brl }}</span>{% endif %}{% if filtros.quartos %}<span class="chip ligado">{{ filtros.quartos }}+ quartos</span>{% endif %}{% if filtros.vagas %}<span class="chip ligado">{{ filtros.vagas }}+ vagas</span>{% endif %}{% if filtros.area_min %}<span class="chip ligado">≥ {{ filtros.area_min }} m²</span>{% endif %}{% if filtros.mobiliado %}<span class="chip ligado">Mobiliado</span>{% endif %}{% if filtros.pets %}<span class="chip ligado">Aceita pets</span>{% endif %}{% if filtros.favoritos %}<span class="chip ligado">Favoritos</span>{% endif %}{% if filtros.banheiros %}<span class="chip ligado">{{ filtros.banheiros }}+ banheiros</span>{% endif %}{% if filtros.proprietario %}<span class="chip ligado">Direto com o proprietário</span>{% endif %}{% if filtros.comodidade %}<span class="chip ligado">{{ filtros.comodidade }}</span>{% endif %}{% if filtros.bbox %}<span class="chip ligado">Área do mapa</span>{% endif %}</div>
     <div id="lista" style="display:flex;flex-direction:column;gap:.9rem">
       {% for im in imoveis %}{{ cartao(im, linha=True) }}{% else %}<div class="vazio"><b>Nada por aqui ainda</b>Tente ampliar a área do mapa ou remover alguns filtros.</div>{% endfor %}
+    </div>
+    {% if restantes %}<div class="ver-mais"><span>Ainda há <b>{{ restantes }}</b> {{ 'imóvel' if restantes == 1 else 'imóveis' }} nesta busca</span><a class="botao botao--contorno" href="{{ url_for('site.imoveis', pagina=pagina+1, **request.args.to_dict()) if 'pagina' not in request.args else url_for('site.imoveis', **dict(request.args.to_dict(), pagina=pagina+1)) }}">Ver mais imóveis</a></div>{% endif %}
+    <div class="alerta-caixa">
+      <div style="flex:1;min-width:200px"><b>{{ ic('agenda') }} Criar alerta desta busca</b><div class="pequeno suave">Avisamos por e-mail ou WhatsApp quando entrar um imóvel com esse perfil.</div></div>
+      <form method="post" action="{{ url_for('site.criar_alerta') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="descricao" value="{{ descricao }}">
+        {% for k, v in filtros.items() if k != 'ordem' and k != 'bbox' %}<input type="hidden" name="f_{{ k }}" value="{{ v }}">{% endfor %}
+        {% if usuario %}<input type="hidden" name="nome" value="{{ usuario.nome }}"><input type="hidden" name="email" value="{{ usuario.email }}">{% else %}<input class="entrada" name="nome" placeholder="Seu nome" required aria-label="Seu nome"><input class="entrada" name="email" type="email" placeholder="Seu e-mail" required aria-label="Seu e-mail">{% endif %}
+        <button class="botao botao--principal botao--pequeno" type="submit">Criar alerta</button>
+      </form>
+    </div>
+    <div class="relacionadas" style="margin-top:1.5rem">
+      <div><h4>Mais buscados em {{ cidade }}</h4><ul>{% for t, n in por_tipo %}<li><a href="{{ url_for('site.imoveis', tipo=t) }}">{{ t }}{{ '' if t.endswith('s') else 's' }} para alugar em {{ cidade }} ({{ n }})</a></li>{% endfor %}</ul></div>
+      <div><h4>Por bairro</h4><ul>{% for b, n in por_bairro %}<li><a href="{{ url_for('site.imoveis', bairro=b) }}">Imóveis para alugar {{ 'no' if b in ['Centro','Cocó','Papicu','Benfica','Cambeba','Mucuripe','Eusébio'] else 'em' if b in ['Caucaia','Messejana','Porto das Dunas','Guararapes'] else 'na' }} {{ b }} ({{ n }})</a></li>{% endfor %}</ul></div>
+      <div><h4>Buscas relacionadas</h4><ul><li><a href="{{ url_for('site.imoveis', mobiliado=1) }}">Imóveis mobiliados para alugar</a></li><li><a href="{{ url_for('site.imoveis', pets=1) }}">Imóveis que aceitam pets</a></li><li><a href="{{ url_for('site.imoveis', quartos=3) }}">3 quartos ou mais</a></li><li><a href="{{ url_for('site.imoveis', preco_max=1500) }}">Até R$ 1.500 por mês</a></li><li><a href="{{ url_for('site.imoveis', proprietario=1) }}">Direto com o proprietário</a></li><li><a href="{{ url_for('site.imoveis', tipo='Sala comercial') }}">Salas comerciais</a></li></ul></div>
     </div>
   </section>
   <aside class="coluna-mapa">
@@ -79,9 +97,9 @@ const camada = SITE.marcadores(mapa, lista, (id, on) => { const c = document.que
 {% if filtros.bbox %}mapa.fitBounds(L.latLngBounds([[{{ filtros.bbox.split(',')[0] }},{{ filtros.bbox.split(',')[1] }}],[{{ filtros.bbox.split(',')[2] }},{{ filtros.bbox.split(',')[3] }}]]));
 {% elif filtros.bairro and filtros.bairro in BAIRROS %}mapa.setView([B[{{ filtros.bairro|tojson }}].lat, B[{{ filtros.bairro|tojson }}].lng], 15);
 {% elif filtros.tipo or filtros.preco_max or filtros.quartos or filtros.vagas or filtros.mobiliado or filtros.pets or filtros.favoritos %}if(lista.length) mapa.fitBounds(camada.grupo.getBounds().pad(.12), {maxZoom:15});
-{% else %}mapa.setView(SITE.CENTRO, 13);{% endif %}
+{% else %}mapa.setView(SITE.CENTRO, 12.5);{% endif %}
 let mexeu = false; mapa.on('dragstart zoomstart', () => { mexeu = true; }); mapa.on('moveend', () => { if(mexeu) btnArea.hidden = false; });
 btnArea.addEventListener('click', () => { const b = mapa.getBounds(); document.getElementById('bbox').value = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(x=>x.toFixed(5)).join(','); form.submit(); });
-document.querySelectorAll('#lista .cartao').forEach(c => { c.addEventListener('mouseenter', () => { const mk = camada.marc[c.dataset.id]; if(mk){ mk.setIcon(SITE.iconePreco(mk.im, true)); mk.setZIndexOffset(1000);} }); c.addEventListener('mouseleave', () => { const mk = camada.marc[c.dataset.id]; if(mk){ mk.setIcon(SITE.iconePreco(mk.im, false)); mk.setZIndexOffset(0);} }); });
+document.querySelectorAll('#lista .cartao').forEach(c => { c.addEventListener('mouseenter', () => camada.destacar(c.dataset.id, true)); c.addEventListener('mouseleave', () => camada.destacar(c.dataset.id, false)); });
 </script>
 {% endblock %}

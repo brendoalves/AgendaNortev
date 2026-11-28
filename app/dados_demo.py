@@ -76,6 +76,8 @@ def semear():
     rafael = _u("Rafael Nogueira", "rafael@mora.imb.br", "corretor", telefone="(85) 9 9871-0001", creci="CRECI-CE 9.871")
     camila = _u("Camila Teixeira", "camila@mora.imb.br", "corretor", telefone="(85) 9 9152-0202", creci="CRECI-CE 15.202")
     pedro = _u("Pedro Lima", "pedro@exemplo.com", "inquilino", telefone="(85) 9 9123-4567")
+    for u in (mariana, rafael, camila):
+        u.verificado = True
     db.session.flush()
     por_nome = {"Mariana Albuquerque": mariana, "Rafael Nogueira": rafael, "Camila Teixeira": camila}
 

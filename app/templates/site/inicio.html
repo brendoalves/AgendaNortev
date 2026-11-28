@@ -16,29 +16,48 @@
 @media (max-width:900px){.proprietario,.corretores{grid-template-columns:1fr}.numeros{grid-template-columns:1fr 1fr;gap:1.2rem}}
 </style>{% endblock %}
 {% block conteudo %}
-<section class="heroi">
+<section class="heroi heroi--claro">
   <div class="container">
     <div>
-      <div class="rotulo">Imóveis para alugar em {{ cidade_base }} e região</div>
-      <h1 style="margin-top:.6rem">Seu próximo lar<br><span class="destaque-agua">começa aqui.</span></h1>
-      <p class="lead">Busque pelo mapa, agende a visita em um clique e assine o contrato sem sair de casa. Sem fiador obrigatório.</p>
-      <form class="busca" action="{{ url_for('site.imoveis') }}" method="get">
+      <div class="rotulo surge">Imóveis para alugar em {{ cidade_base }} e região</div>
+      <h1 class="surge" style="margin-top:.6rem">Seu próximo lar<br>começa aqui<span class="ponto">.</span></h1>
+      <p class="lead surge">Busque pelo mapa, agende a visita em um clique e assine o contrato sem sair de casa. Sem fiador obrigatório.</p>
+      <form class="busca surge" action="{{ url_for('site.imoveis') }}" method="get">
         <label class="campo">{{ ic('pino') }}<span class="sr-only">Bairro ou cidade</span><select name="bairro" id="hBairro"><option value="">Bairro ou cidade</option>{% for b in BAIRROS %}<option value="{{ b }}">{{ b }}</option>{% endfor %}</select></label>
         <label class="campo">{{ ic('casa') }}<span class="sr-only">Tipo de imóvel</span><select name="tipo" id="hTipo"><option value="">Tipo de imóvel</option>{% for t in TIPOS %}<option>{{ t }}</option>{% endfor %}</select></label>
         <button class="botao botao--principal" type="submit">{{ ic('busca') }}Buscar imóveis</button>
       </form>
-      <div class="heroi-atalhos"><span class="pequeno" style="opacity:.7;align-self:center">Buscas frequentes:</span><a href="{{ url_for('site.imoveis', bairro='Aldeota') }}">Aldeota</a><a href="{{ url_for('site.imoveis', bairro='Meireles') }}">Meireles</a><a href="{{ url_for('site.imoveis', tipo='Studio') }}">Studios</a><a href="{{ url_for('site.imoveis', pets=1) }}">Aceita pets</a><a href="{{ url_for('site.imoveis', mobiliado=1) }}">Mobiliados</a></div>
+      <div class="heroi-atalhos surge"><span class="pequeno" style="opacity:.7;align-self:center">Buscas frequentes:</span><a href="{{ url_for('site.imoveis', bairro='Aldeota') }}">Aldeota</a><a href="{{ url_for('site.imoveis', bairro='Meireles') }}">Meireles</a><a href="{{ url_for('site.imoveis', tipo='Studio') }}">Studios</a><a href="{{ url_for('site.imoveis', pets=1) }}">Aceita pets</a><a href="{{ url_for('site.imoveis', mobiliado=1) }}">Mobiliados</a></div>
     </div>
     <div class="heroi-midia"><img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=75" data-reserva="{{ url_for('static', filename='img/hero-varanda.jpg') }}" onerror="if(this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="Varanda de apartamento com vista para os prédios de {{ cidade_base }}" fetchpriority="high">
       <div class="selo"><span class="pt"></span><div><b>{{ mapa|length }} imóveis disponíveis</b>atualizados hoje</div></div></div>
   </div>
-  {% with classe='' %}{% include 'componentes/onda.html' %}{% endwith %}
 </section>
 
-<section class="secao" style="padding-top:2rem">
+<section class="secao">
   <div class="container">
     <div class="secao-cabeca"><div><div class="rotulo">Encontre seu espaço</div><h2>Um lugar com a sua cara</h2></div><a class="link-seta" href="{{ url_for('site.imoveis') }}">Ver todos os imóveis {{ ic('seta') }}</a></div>
-    <div class="grade-3">{% for im in destaques %}{{ cartao(im) }}{% endfor %}</div>
+    <div class="grade-3 revelar">{% for im in destaques %}{{ cartao(im) }}{% endfor %}</div>
+  </div>
+</section>
+
+<section class="secao secao--papel" style="padding-block:3rem">
+  <div class="container">
+    <div class="secao-cabeca revelar" style="margin-bottom:1.2rem"><div><div class="rotulo">Por tipo de imóvel</div><h2 style="font-size:1.6rem">O que você procura?</h2></div></div>
+    <div class="faixa-tipos revelar">
+      {% for t, rot, icn in [('Apartamento','Apartamentos','predio'),('Casa','Casas','casa'),('Casa em condomínio','Casas em condomínio','escudo'),('Studio','Kitnets e studios','area'),('Flat','Flats','agenda'),('Cobertura','Coberturas','estrela')] %}
+      <a class="tipo-card" href="{{ url_for('site.imoveis', tipo=t) }}"><span class="icone">{{ ic(icn) }}</span><b>{{ rot }}</b><span>{{ contagem_tipos.get(t, 0) }} para alugar</span></a>
+      {% endfor %}
+    </div>
+    <div class="secao-cabeca revelar" style="margin:2.2rem 0 1.2rem"><div><div class="rotulo">Coleções</div><h2 style="font-size:1.6rem">Busque pela comodidade que mais importa</h2></div></div>
+    <div class="colecoes revelar">
+      <a class="colecao" href="{{ url_for('site.imoveis', mobiliado=1) }}"><img src="{{ url_for('static', filename='img/quarto.jpg') }}" alt=""><div><b>Mobiliados</b><span>Prontos para morar, sem custo de mudança</span></div></a>
+      <a class="colecao" href="{{ url_for('site.imoveis', pets=1) }}"><img src="{{ url_for('static', filename='img/sala-coco.jpg') }}" alt=""><div><b>Aceitam pets</b><span>Condomínios que recebem seu bicho de estimação</span></div></a>
+      <a class="colecao" href="{{ url_for('site.imoveis', comodidade='Varanda') }}"><img src="{{ url_for('static', filename='img/varanda-meireles.jpg') }}" alt=""><div><b>Com varanda</b><span>Luz natural e brisa do mar</span></div></a>
+      <a class="colecao" href="{{ url_for('site.imoveis', comodidade='Piscina') }}"><img src="{{ url_for('static', filename='img/hero-varanda.jpg') }}" alt=""><div><b>Com piscina</b><span>Lazer completo no condomínio</span></div></a>
+      <a class="colecao" href="{{ url_for('site.imoveis', proprietario=1) }}"><img src="{{ url_for('static', filename='img/chaves.jpg') }}" alt=""><div><b>Direto com o proprietário</b><span>Negociação simples, sem intermediários</span></div></a>
+      <a class="colecao" href="{{ url_for('site.imoveis', preco_max=1500) }}"><img src="{{ url_for('static', filename='img/sala-clara.jpg') }}" alt=""><div><b>Até R$ 1.500</b><span>Boas opções para começar</span></div></a>
+    </div>
   </div>
 </section>
 
@@ -56,7 +75,7 @@
 </section>
 
 <section class="secao">
-  <div class="container proprietario">
+  <div class="container proprietario revelar">
     <div class="foto"><img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1000&q=75" data-reserva="{{ url_for('static', filename='img/chaves.jpg') }}" onerror="if(this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="Chaves com chaveiro em formato de casa sobre a mesa"></div>
     <div>
       <div class="rotulo">Para proprietários</div>
@@ -72,13 +91,13 @@
   </div>
 </section>
 
-<section class="secao secao--escura">
+<section class="secao secao--marca">
   <div class="container">
     <div class="numeros">
-      <div class="numero"><b class="tnum">1.240</b><span>imóveis alugados em 2025</span></div>
-      <div class="numero"><b class="tnum">9 dias</b><span>tempo médio para alugar</span></div>
-      <div class="numero"><b class="tnum">38</b><span>bairros atendidos</span></div>
-      <div class="numero"><b class="tnum">4,9</b><span>nota média dos clientes</span></div>
+      <div class="numero revelar"><b class="tnum"><span class="contador" data-contador="1.240">0</span></b><span>imóveis alugados em 2025</span></div>
+      <div class="numero revelar" data-atraso="1"><b class="tnum"><span class="contador" data-contador="9">0</span> dias</b><span>tempo médio para alugar</span></div>
+      <div class="numero revelar" data-atraso="2"><b class="tnum"><span class="contador" data-contador="38">0</span></b><span>bairros atendidos</span></div>
+      <div class="numero revelar" data-atraso="3"><b class="tnum"><span class="contador" data-contador="4,9">0</span></b><span>nota média dos clientes</span></div>
     </div>
   </div>
 </section>
@@ -86,12 +105,12 @@
 <section class="secao secao--papel">
   <div class="container">
     <div class="secao-cabeca"><div><div class="rotulo">Quem já alugou</div><h2>Histórias de quem mudou com a {{ marca }}</h2></div></div>
-    <div class="grade-3">{% for d in depoimentos %}<figure class="depoimento"><p>“{{ d.texto }}”</p><figcaption class="quem"><span class="avatar">{{ d.nome[:1] }}</span><span><b>{{ d.nome }}</b>{{ d.papel }}</span></figcaption></figure>{% endfor %}</div>
+    <div class="grade-3 revelar">{% for d in depoimentos %}<figure class="depoimento"><p>“{{ d.texto }}”</p><figcaption class="quem"><span class="avatar">{{ d.nome[:1] }}</span><span><b>{{ d.nome }}</b>{{ d.papel }}</span></figcaption></figure>{% endfor %}</div>
   </div>
 </section>
 
 <section class="secao">
-  <div class="container corretores">
+  <div class="container corretores revelar">
     <div>
       <div class="rotulo">Para corretores</div>
       <h2>Cadastre-se como corretor parceiro</h2>
@@ -111,12 +130,12 @@
 (function(){
   const todos = JSON.parse(document.getElementById('dadosMapa').textContent);
   const B = {{ BAIRROS|tojson }};
-  const mapa = SITE.criarMapa('mapaInicio', {zoom:13, scroll:false}); let camada = null;
+  const mapa = SITE.criarMapa('mapaInicio', {zoom:12.5, scroll:false}); let camada = null;
   const desenhar = () => {
     const b = mBairro.value, p = +mPreco.value||0, q = +mQuartos.value||0;
     const lista = todos.filter(i => (!b || i.bairro===b) && (!p || i.preco<=p) && (!q || i.quartos>=q));
     if(camada) mapa.removeLayer(camada.grupo); camada = SITE.marcadores(mapa, lista);
-    if(b && B[b]) mapa.flyTo([B[b].lat, B[b].lng], 15); else mapa.setView(SITE.CENTRO, 13);
+    if(b && B[b]) mapa.flyTo([B[b].lat, B[b].lng], 15); else mapa.flyTo(SITE.CENTRO, 12.5);
   };
   ['mBairro','mPreco','mQuartos'].forEach(id => document.getElementById(id).addEventListener('change', e => { e.target.closest('.pilula').classList.toggle('ativa', !!e.target.value); desenhar(); }));
   desenhar(); const primeiro = todos.find(i => i.destaque); if(primeiro && camada.marc[primeiro.id]) setTimeout(() => camada.marc[primeiro.id].openPopup(), 700);

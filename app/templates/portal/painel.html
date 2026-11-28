@@ -13,6 +13,7 @@
   {% if imoveis %}{% with lista=imoveis %}{% include 'portal/_tabela_imoveis.html' %}{% endwith %}
   {% else %}<div class="aviso aviso--info">Você ainda não cadastrou nenhum imóvel. <a href="{{ url_for('portal.imovel_form') }}" style="font-weight:700;text-decoration:underline">Cadastre o primeiro</a> em poucos minutos.</div>{% endif %}</div>
 {% else %}
+{% if alertas %}<div class="painel" style="margin-top:1.4rem"><h3>Seus alertas de busca</h3>{% for a in alertas %}<div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--linha-suave)"><div><b>{{ a.descricao or 'Alerta de busca' }}</b><div class="pequeno suave">{{ a.frequencia }} · criado em {{ a.criado_em|data_br }}</div></div><form method="post" action="{{ url_for('portal.remover_alerta', alerta_id=a.id) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="botao botao--fantasma botao--pequeno">Remover</button></form></div>{% endfor %}</div>{% endif %}
 <div style="margin-top:1.4rem"><div class="secao-cabeca" style="margin-bottom:.8rem"><h3 style="margin:0">Seus favoritos</h3><a class="pequeno link-seta" href="{{ url_for('portal.favoritos') }}">Ver todos</a></div>
   {% if favs %}<div class="grade-3">{% for im in favs %}{{ cartao(im) }}{% endfor %}</div>{% else %}<div class="aviso aviso--info">Toque no coração de um anúncio para guardá-lo aqui. <a href="{{ url_for('site.imoveis') }}" style="font-weight:700;text-decoration:underline">Buscar imóveis</a></div>{% endif %}</div>
 {% endif %}

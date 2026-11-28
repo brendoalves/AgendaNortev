@@ -117,7 +117,8 @@ def registrar(app):
         cfg = app.config
         return dict(usuario=usuario_atual(), marca=cfg["NOME_MARCA"], cidade_base=cfg["CIDADE_BASE"], whatsapp=cfg["WHATSAPP"],
                     email_contato=cfg["EMAIL_CONTATO"], creci_empresa=cfg["CRECI_EMPRESA"], endereco_empresa=cfg["ENDERECO_EMPRESA"],
-                    BAIRROS=BAIRROS, TIPOS=TIPOS, csrf=token_csrf, ano=datetime.now().year)
+                    BAIRROS=BAIRROS, TIPOS=TIPOS, csrf=token_csrf, ano=datetime.now().year,
+                    n_favoritos=(usuario_atual().favoritos.count() if usuario_atual() else 0))
 
     @app.errorhandler(404)
     def nao_encontrado(e):

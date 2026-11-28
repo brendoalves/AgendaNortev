@@ -30,7 +30,7 @@ Produção: `gunicorn -w 2 -b 0.0.0.0:8000 run:app` atrás de um proxy (Nginx). 
 
 **Público**
 - `/` início: busca, destaques, mapa interativo com pinos de preço, bloco para proprietários, números, depoimentos, chamada para corretores.
-- `/imoveis` busca com mapa (Leaflet + OpenStreetMap): filtros por bairro, tipo, preço, quartos, vagas, área, mobiliado, pets, favoritos; ordenação; "Buscar nesta área"; lista e mapa sincronizados.
+- `/imoveis` busca com mapa (Leaflet + OpenStreetMap): filtros por bairro, tipo, preço, quartos, banheiros, vagas, área, comodidade, mobiliado, pets, direto com o proprietário, favoritos; ordenação; paginação ("Ver mais imóveis"); "Buscar nesta área"; lista e mapa sincronizados; **alerta desta busca**; buscas relacionadas por tipo e bairro (SEO).
 - `/imovel/<id>` página do imóvel: galeria, valores com total mensal, comodidades, mapa, **agendar visita**, **fazer proposta**, **enviar mensagem**, WhatsApp.
 - `/anunciar` (simulador de aluguel e planos), `/corretor` (cadastro de corretor parceiro com CRECI e bairros), `/sobre`, `/como-funciona`, `/duvidas`, `/contato`.
 
@@ -45,11 +45,17 @@ Produção: `gunicorn -w 2 -b 0.0.0.0:8000 run:app` atrás de um proxy (Nginx). 
 - `POST /api/multcrm/webhook` (cabeçalho `X-Segredo`) recebe atualizações do CRM.
 - `GET /api/multcrm/eventos` (admin) lista a fila.
 
+## Mapa
+
+- Base: tiles do OpenStreetMap, suavizados por CSS para combinar com a identidade. Pinos com o preço, agrupamento automático (Leaflet.markercluster) até o zoom de bairro, animação de entrada, botão "perto de mim", escala.
+- Reserva vetorial: se os tiles não carregarem (sem internet ou bloqueio de rede), o mapa desenha Fortaleza e os 19 municípios da região metropolitana a partir das **malhas oficiais do IBGE** (`app/static/geo/rmf.json`, 77 KB), com mar, rótulos de municípios e de bairros. Proporções reais.
+- Para trocar o estilo do mapa por um provedor próprio (Mapbox, MapTiler), mude a URL em `app/static/js/mapa.js`.
+
 ## Integração com o MultCRM
 
 Arquivo: `app/integracoes/multcrm.py`.
 
-1. Toda ação relevante gera um **evento** na tabela `eventos_crm` (padrão *outbox*): `lead.criado`, `visita.agendada`, `visita.atualizada`, `proposta.enviada`, `proposta.atualizada`, `mensagem.recebida`, `contato.recebido`, `corretor.cadastrado`, `corretor.atualizado`, `imovel.publicado`, `imovel.atualizado`.
+1. Toda ação relevante gera um **evento** na tabela `eventos_crm` (padrão *outbox*): `lead.criado`, `alerta.criado`, `visita.agendada`, `visita.atualizada`, `proposta.enviada`, `proposta.atualizada`, `mensagem.recebida`, `contato.recebido`, `corretor.cadastrado`, `corretor.atualizado`, `imovel.publicado`, `imovel.atualizado`.
 2. Com `MULTCRM_URL` e `MULTCRM_TOKEN` definidos, o evento é enviado na hora (`POST {MULTCRM_URL}/eventos`, JSON `{tipo, dados}`, `Authorization: Bearer`). Sem configuração, fica **pendente** na fila e aparece no portal do admin.
 3. `flask crm-sync` reenvia pendentes e falhas (agende no cron). `flask semear --forcar` recria a base de demonstração. `flask criar-admin email senha` cria um administrador.
 4. O MultCRM pode avisar o site por webhook: `compromisso.atualizado` (muda status da visita), `contato.atualizado`, `proposta.atualizada`, `imovel.atualizado`.

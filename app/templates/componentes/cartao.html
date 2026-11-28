@@ -5,11 +5,13 @@
     <img src="{{ im.foto_url(0) }}" data-reserva="{{ im.foto_reserva(0) }}" onerror="if(this.dataset.reserva&&this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="{{ im.titulo }}" loading="lazy">
     {% if im.destaque %}<span class="etiqueta etiqueta--agua">Destaque</span>{% elif im.mobiliado %}<span class="etiqueta">Mobiliado</span>{% endif %}
   </a>
+  {% set resp = im.corretor or im.dono %}{% if resp and resp.verificado %}<span class="verificado" title="Identidade do anunciante conferida">{{ ic('escudo') }}Verificado</span>{% endif %}
   <button class="favorito {{ 'ligado' if usuario and im in usuario.favoritos }}" data-id="{{ im.id }}" aria-label="Favoritar" type="button" onclick="SITE.favoritar(this, {{ im.id }})">{{ ic('coracao') }}</button>
   <div class="corpo">
     <div class="onde">{{ ic('pino') }}{{ im.bairro }}, {{ im.cidade }}</div>
     <h3><a href="{{ url_for('site.imovel', imovel_id=im.id) }}">{{ im.titulo if linha else im.bairro }}</a></h3>
     <div class="preco">{{ im.preco|brl }}<small>/mês</small></div>
+    {% if im.condominio or im.iptu %}<div class="extra">{% if im.condominio %}Condomínio {{ im.condominio|brl }}{% endif %}{% if im.condominio and im.iptu %} · {% endif %}{% if im.iptu %}IPTU {{ im.iptu|brl }}{% endif %} · total {{ im.total_mensal|brl }}</div>{% endif %}
     <div class="specs">
       {% if im.quartos %}<span>{{ ic('cama') }}{{ im.quartos|plural('quarto','quartos') }}</span>{% endif %}
       {% if im.banheiros %}<span>{{ ic('banho') }}{{ im.banheiros|plural('banheiro','banheiros') }}</span>{% endif %}
