@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>Portal do proprietário — mora.</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+.portal{display:grid;grid-template-columns:240px 1fr;gap:2rem;padding-block:1.6rem 3rem;align-items:start}
+.sidenav{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:.7rem;position:sticky;top:calc(var(--header-h) + 1rem);display:flex;flex-direction:column;gap:.15rem}
+.sidenav a{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;border-radius:var(--radius-sm);font-weight:600;color:var(--muted);font-size:.93rem}
+.sidenav a svg{width:19px;height:19px}
+.sidenav a:hover{background:var(--sand);color:var(--ink)}
+.sidenav a.on{background:var(--green-soft);color:var(--green-700)}
+.sidenav .count{margin-left:auto;background:var(--green);color:#fff;font-size:.7rem;font-weight:800;padding:.1rem .45rem;border-radius:999px}
+.sidenav hr{border:0;border-top:1px solid var(--line);margin:.5rem 0}
+.topbar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.topbar h1{font-size:1.6rem;flex:none}
+.topbar .kpis{flex:1;min-width:0;overflow-x:auto}
+.topbar .btn{flex:none}
+.kpis{display:flex;gap:0;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.kpi{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;border-right:1px solid var(--line);font-size:.78rem;color:var(--muted);cursor:pointer;white-space:nowrap;flex:1;justify-content:center}
+.kpi:last-child{border-right:0}
+.kpi svg{width:22px;height:22px;color:var(--green)}
+.kpi b{display:block;font-family:var(--font-head);font-size:1.25rem;color:var(--ink);line-height:1}
+.view{display:none}.view.on{display:block}
+.wizard{display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start}
+.stepper{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:1.4rem}
+.stepper .s{display:inline-flex;align-items:center;gap:.4rem;font-weight:600}
+.stepper .s i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.75rem;font-weight:800;background:var(--line-2);color:var(--muted)}
+.stepper .s.on i{background:var(--green);color:#fff}.stepper .s.on{color:var(--ink)}
+.stepper .s.done i{background:var(--green-100);color:var(--green-700)}
+.stepper .arrow{opacity:.4}
+.wstep{display:none}.wstep.on{display:grid;gap:1rem}
+.drop{border:2px dashed var(--line);border-radius:var(--radius);padding:2rem 1rem;text-align:center;color:var(--muted);cursor:pointer;background:var(--surface);transition:border-color .15s,background .15s}
+.drop.over,.drop:hover{border-color:var(--green);background:var(--green-soft)}
+.drop svg{width:36px;height:36px;color:var(--green);margin:0 auto .5rem;display:block}
+.drop b{display:block;color:var(--ink);font-family:var(--font-head)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem}
+.thumbs div{position:relative;aspect-ratio:4/3;border-radius:var(--radius-xs);overflow:hidden;background:var(--sand)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(15,27,45,.8);color:#fff;display:grid;place-items:center}
+.thumbs button svg{width:12px;height:12px}
+.thumbs .cover{position:absolute;left:4px;bottom:4px;background:var(--green);color:#fff;font-size:.65rem;font-weight:800;padding:.15rem .45rem;border-radius:999px}
+.wnav{display:flex;justify-content:space-between;gap:1rem;margin-top:.5rem}
+.preview{position:sticky;top:calc(var(--header-h) + 1rem)}
+.preview .panel{padding:1.2rem}
+.preview .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;font-size:.85rem;font-weight:700}
+.preview .card:hover{transform:none}
+.minimap{height:200px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--line)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.2rem;font-size:.9rem}
+.summary dt{color:var(--muted)}.summary dd{margin:0;font-weight:600}
+.row-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+.prop-card,.visit-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.3rem;display:grid;grid-template-columns:1fr auto;gap:.8rem;align-items:center}
+.prop-card .val{font-family:var(--font-head);font-weight:800;font-size:1.3rem;color:var(--green)}
+.thread{display:grid;grid-template-columns:280px 1fr;gap:1rem;min-height:420px}
+.thread-list{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.thread-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:.9rem 1rem;border-bottom:1px solid var(--line-2)}
+.thread-list button.on{background:var(--green-soft)}
+.thread-list b{display:block;font-size:.9rem}.thread-list span{font-size:.78rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatbox{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.chat-msgs{flex:1;padding:1rem;display:flex;flex-direction:column;gap:.6rem;overflow:auto;max-height:420px}
+.bubble{max-width:75%;padding:.6rem .9rem;border-radius:14px;font-size:.9rem;background:var(--sand)}
+.bubble.me{align-self:flex-end;background:var(--green);color:#fff}
+.bubble time{display:block;font-size:.68rem;opacity:.7;margin-top:.2rem}
+.chat-input{display:flex;gap:.5rem;padding:.7rem;border-top:1px solid var(--line)}
+.chat-input input{flex:1}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem}
+.doc{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem 1.1rem;display:flex;gap:.8rem;align-items:flex-start}
+.doc svg{width:22px;height:22px;color:var(--green);flex:none;margin-top:.1rem}
+.doc b{display:block;font-size:.92rem}.doc span{font-size:.78rem;color:var(--muted)}
+.gate{max-width:520px;margin:3rem auto;text-align:center;display:flex;flex-direction:column;gap:1rem;align-items:center}
+.mob-nav{display:none}
+@media (max-width:980px){
+  .portal{grid-template-columns:1fr}
+  .sidenav{position:static;flex-direction:row;overflow-x:auto;gap:.3rem;padding:.5rem}
+  .sidenav a{white-space:nowrap;padding:.55rem .8rem}
+  .sidenav hr,.sidenav .count{display:none}
+  .wizard,.thread{grid-template-columns:1fr}.preview{position:static}
+  .kpis{width:100%;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header id="header"></header>
+<main class="wrap" id="main"></main>
+<footer id="footer"></footer>
+
+<script src="assets/vendor/leaflet.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/map.js"></script>
+<script>
+const M = MORA; const $ = id => document.getElementById(id);
+const u = M.user();
+const main = $('main');
+
+/* ----- acesso ----- */
+function start(){ if(!u){
+  main.innerHTML = `<div class="gate"><span style="width:64px;height:64px;border-radius:18px;background:var(--green-soft);color:var(--green);display:grid;place-items:center">${M.icon.shield.replace('<svg','<svg width="32" height="32"')}</span>
+  <h1 style="font-size:1.8rem">Entre para acessar o portal</h1><p class="lead">Cadastre imóveis, acompanhe visitas e propostas e converse com interessados.</p>
+  <div style="display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center"><a class="btn btn-primary btn-lg" href="entrar.html?next=portal.html${location.hash}">Entrar</a><a class="btn btn-outline btn-lg" href="entrar.html?next=portal.html#criar">Criar conta</a></div></div>`;
+} else { boot(); } }
+
+/* ----- dados de demonstração para a conta demo ----- */
+function seed(){
+  if(M.store.get('seeded')) return;
+  if(u.demo){
+    const base = M.IMOVEIS.filter(i => i.corretor && i.corretor.nome === 'Mariana Albuquerque').slice(0,3);
+    M.store.set('meus', base.map(i => i.id));
+    M.store.set('visitas', [
+      {id:1, imovel:1, titulo:base[0].titulo, data:offset(1), hora:'10:30', nome:'Pedro Lima', tel:'(85) 9 9123-4567', status:'confirmada'},
+      {id:2, imovel:3, titulo:base[1].titulo, data:offset(1), hora:'15:30', nome:'Ana Beatriz Rocha', tel:'(85) 9 8811-2233', status:'pendente'},
+      {id:3, imovel:1, titulo:base[0].titulo, data:offset(2), hora:'09:00', nome:'João Victor Sales', tel:'(85) 9 9666-0101', status:'pendente'},
+      {id:4, imovel:8, titulo:base[2].titulo, data:offset(3), hora:'14:00', nome:'Carla Menezes', tel:'(85) 9 8123-9900', status:'confirmada'},
+      {id:5, imovel:3, titulo:base[1].titulo, data:offset(-2), hora:'17:00', nome:'Lucas Freire', tel:'(85) 9 9777-5544', status:'realizada'}
+    ]);
+    M.store.set('propostas', [
+      {id:1, imovel:1, titulo:base[0].titulo, valor:2300, inicio:offset(15), prazo:'30 meses', nome:'Pedro Lima', obs:'Renda comprovada, sem pets.', status:'em análise', data:offset(-1)},
+      {id:2, imovel:3, titulo:base[1].titulo, valor:2750, inicio:offset(10), prazo:'36 meses', nome:'Ana Beatriz Rocha', obs:'Posso assinar essa semana.', status:'em análise', data:offset(0)}
+    ]);
+    M.store.set('mensagens', [
+      {id:1, imovel:1, titulo:base[0].titulo, de:'Pedro Lima', texto:'Olá! O condomínio inclui água e gás?', quando:new Date(Date.now()-3600e3*5).toISOString(), lida:false},
+      {id:2, imovel:3, titulo:base[1].titulo, de:'Ana Beatriz Rocha', texto:'Bom dia! Vocês aceitam seguro-fiança da Porto?', quando:new Date(Date.now()-3600e3*26).toISOString(), lida:true}
+    ]);
+  }
+  M.store.set('seeded', true);
+}
+function offset(d){ const x = new Date(); x.setDate(x.getDate()+d); return x.toISOString().slice(0,10); }
+
+/* ----- estado ----- */
+const data = {
+  get meus(){ const ids = M.store.get('meus', []); const extra = M.store.get('imoveis', []); return ids.map(id => M.IMOVEIS.find(i=>i.id===id)).filter(Boolean).map(i=>Object.assign({status:'ativo'}, i)).concat(extra); },
+  get visitas(){ return M.store.get('visitas', []); }, set visitas(v){ M.store.set('visitas', v); },
+  get propostas(){ return M.store.get('propostas', []); }, set propostas(v){ M.store.set('propostas', v); },
+  get mensagens(){ return M.store.get('mensagens', []); }, set mensagens(v){ M.store.set('mensagens', v); }
+};
+const VIEWS = [['visao','Visão geral','home'],['imoveis','Meus imóveis','building'],['cadastrar','Cadastrar imóvel','plus'],['favoritos','Favoritos','heart'],['visitas','Visitas','cal'],['propostas','Propostas','hand'],['documentos','Documentos','doc'],['mensagens','Mensagens','chat']];
+
+function boot(){
+  seed();
+  main.innerHTML = `<div class="portal">
+    <nav class="sidenav" id="sidenav" aria-label="Seções do portal">${VIEWS.map(v=>`<a href="#${v[0]}" data-v="${v[0]}">${M.icon[v[2]]}${v[1]}<span class="count" data-c="${v[0]}" hidden></span></a>`).join('')}<hr><a href="#" onclick="MORA.logout();return false">${M.icon.logout}Sair</a></nav>
+    <div>
+      <div class="topbar"><h1>Olá, ${M.esc(u.nome.split(' ')[0])}</h1>
+        <div class="kpis" id="kpis"></div>
+        <a class="btn btn-primary" href="#cadastrar">${M.icon.plus}Novo imóvel</a></div>
+      ${VIEWS.map(v=>`<section class="view" id="v-${v[0]}"></section>`).join('')}
+    </div></div>`;
+  window.addEventListener('hashchange', route); route();
+}
+function route(){
+  const h = (location.hash||'#visao').replace('#',''); const v = VIEWS.some(x=>x[0]===h) ? h : 'visao';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
+  document.querySelectorAll('.sidenav a[data-v]').forEach(a=>a.classList.toggle('on', a.dataset.v===v));
+  renderKpis(); ({visao, imoveis, cadastrar, favoritos, visitas, propostas, documentos, mensagens})[v]();
+  if(v==='mensagens'){ data.mensagens = data.mensagens.map(m=>Object.assign(m,{lida:true})); renderKpis(); }
+  window.scrollTo({top:0});
+}
+function renderKpis(){
+  const vis = data.visitas.filter(v=>v.status!=='realizada'&&v.status!=='cancelada').length, prop = data.propostas.filter(p=>p.status==='em análise').length, msgs = data.mensagens.filter(m=>!m.lida).length;
+  $('kpis').innerHTML = `<a class="kpi" href="#imoveis">${M.icon.home}<span><b>${data.meus.filter(i=>i.status==='ativo').length}</b>imóveis ativos</span></a><a class="kpi" href="#visitas">${M.icon.cal}<span><b>${vis}</b>visitas agendadas</span></a><a class="kpi" href="#propostas">${M.icon.hand}<span><b>${prop}</b>propostas recebidas</span></a>`;
+  const set = (k,n) => { const el = document.querySelector(`.count[data-c="${k}"]`); if(el){ el.textContent = n; el.hidden = !n; } };
+  set('propostas', prop); set('mensagens', msgs); set('visitas', data.visitas.filter(v=>v.status==='pendente').length);
+}
+const badge = (s) => ({'ativo':'ok','rascunho':'off','pausado':'warn','confirmada':'ok','pendente':'warn','realizada':'info','cancelada':'danger','em análise':'warn','aceita':'ok','recusada':'danger'}[s]||'off');
+const rowImovel = (i) => `<tr><td><div style="display:flex;gap:.7rem;align-items:center"><img src="${M.esc(M.fotoSrc(i))}" data-fb="${M.esc(M.fotoFallback(i))}" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb}else{this.onerror=null}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:8px"><div><b>${M.esc(i.titulo)}</b><div class="small muted">${M.esc(i.bairro)} · ${i.quartos} q · ${i.area} m²</div></div></div></td><td class="tnum"><b>${M.brl(i.preco)}</b><span class="small muted">/mês</span></td><td><span class="badge ${badge(i.status)}">${i.status}</span></td><td class="tnum muted small">${i.visualizacoes||(120+i.id*37)}</td><td><div class="row-actions"><a class="btn btn-outline btn-sm" href="imovel.html?id=${i.id}">Ver</a>${i.status==='ativo'?`<button class="btn btn-ghost btn-sm" onclick="pausar(${JSON.stringify(i.id)})">Pausar</button>`:`<button class="btn btn-ghost btn-sm" onclick="ativar(${JSON.stringify(i.id)})">Publicar</button>`}</div></td></tr>`;
+
+/* ----- visão geral ----- */
+function visao(){
+  const prox = data.visitas.filter(v=>v.status!=='realizada'&&v.status!=='cancelada').sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora)).slice(0,3);
+  const props = data.propostas.filter(p=>p.status==='em análise').slice(0,2);
+  $('v-visao').innerHTML = `<div class="grid-2">
+    <div class="panel"><div class="section-head" style="margin-bottom:.8rem"><h3 style="margin:0">Próximas visitas</h3><a class="small" href="#visitas" style="color:var(--green);font-weight:700">Ver todas</a></div>
+      ${prox.length ? prox.map(v=>`<div style="display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line-2)"><div><b>${M.esc(v.nome)}</b><div class="small muted">${M.esc(v.titulo)}</div></div><div style="text-align:right"><b class="tnum">${M.dateBR(v.data)} · ${v.hora}</b><div><span class="badge ${badge(v.status)}">${v.status}</span></div></div></div>`).join('') : '<p class="muted">Nenhuma visita agendada.</p>'}</div>
+    <div class="panel"><div class="section-head" style="margin-bottom:.8rem"><h3 style="margin:0">Propostas em análise</h3><a class="small" href="#propostas" style="color:var(--green);font-weight:700">Ver todas</a></div>
+      ${props.length ? props.map(p=>`<div style="display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line-2)"><div><b>${M.esc(p.nome)}</b><div class="small muted">${M.esc(p.titulo)}</div></div><b class="tnum" style="color:var(--green)">${M.brl(p.valor)}/mês</b></div>`).join('') : '<p class="muted">Nenhuma proposta aguardando resposta.</p>'}</div>
+    </div>
+    <div class="panel" style="margin-top:1.4rem"><div class="section-head" style="margin-bottom:.8rem"><h3 style="margin:0">Meus imóveis</h3><a class="small" href="#imoveis" style="color:var(--green);font-weight:700">Gerenciar</a></div>
+      ${data.meus.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Imóvel</th><th>Aluguel</th><th>Status</th><th>Visitas na página</th><th></th></tr></thead><tbody>${data.meus.slice(0,4).map(rowImovel).join('')}</tbody></table></div>` : `<div class="notice info">Você ainda não cadastrou nenhum imóvel. <a href="#cadastrar" style="font-weight:700;color:inherit;text-decoration:underline">Cadastre o primeiro</a> em poucos minutos.</div>`}</div>`;
+}
+/* ----- meus imóveis ----- */
+function imoveis(){
+  $('v-imoveis').innerHTML = `<div class="panel"><div class="section-head" style="margin-bottom:.8rem"><div><h3 style="margin:0">Meus imóveis</h3><p class="small muted">${data.meus.length} cadastrados</p></div><a class="btn btn-primary btn-sm" href="#cadastrar">${M.icon.plus}Novo imóvel</a></div>
+    ${data.meus.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Imóvel</th><th>Aluguel</th><th>Status</th><th>Visitas na página</th><th></th></tr></thead><tbody>${data.meus.map(rowImovel).join('')}</tbody></table></div>` : `<div class="notice info">Nenhum imóvel cadastrado ainda.</div>`}</div>`;
+}
+function setStatus(id, status){ const extra = M.store.get('imoveis', []); const x = extra.find(i=>String(i.id)===String(id)); if(x){ x.status = status; M.store.set('imoveis', extra); } else { M.toast('Imóveis de demonstração não podem ser alterados.'); return; } route(); M.toast(status==='ativo'?'Anúncio publicado.':'Anúncio pausado.'); }
+function pausar(id){ setStatus(id,'pausado'); } function ativar(id){ setStatus(id,'ativo'); }
+
+/* ----- favoritos ----- */
+function favoritos(){ const f = M.favs().map(id=>M.byId(id)).filter(Boolean); $('v-favoritos').innerHTML = `<h3 style="margin-bottom:1rem">Imóveis salvos</h3>${f.length ? `<div class="grid-3">${f.map(i=>M.cardHtml(i)).join('')}</div>` : `<div class="notice info">Você ainda não salvou nenhum imóvel. Toque no coração de um anúncio para guardá-lo aqui. <a href="imoveis.html" style="font-weight:700;color:inherit;text-decoration:underline">Buscar imóveis</a></div>`}`; }
+
+/* ----- visitas ----- */
+function visitas(){
+  const v = data.visitas.sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+  $('v-visitas').innerHTML = `<h3 style="margin-bottom:1rem">Visitas</h3>${v.length ? `<div style="display:grid;gap:.8rem">${v.map(x=>`<div class="visit-card"><div><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><b class="tnum">${M.dateBR(x.data)} às ${x.hora}</b><span class="badge ${badge(x.status)}">${x.status}</span></div><div>${M.esc(x.nome)} · <span class="muted">${M.esc(x.tel||'')}</span></div><div class="small muted">${M.esc(x.titulo)}</div></div><div class="row-actions">${x.status==='pendente'?`<button class="btn btn-primary btn-sm" onclick="visita(${x.id},'confirmada')">Confirmar</button>`:''}${x.status!=='realizada'&&x.status!=='cancelada'?`<button class="btn btn-outline btn-sm" onclick="visita(${x.id},'realizada')">Marcar realizada</button><button class="btn btn-ghost btn-sm" onclick="visita(${x.id},'cancelada')">Cancelar</button>`:''}</div></div>`).join('')}</div>` : '<div class="notice info">Nenhuma visita por enquanto.</div>'}`;
+}
+function visita(id, status){ data.visitas = data.visitas.map(v=>v.id===id?Object.assign(v,{status}):v); route(); M.toast('Visita '+status+'.'); }
+
+/* ----- propostas ----- */
+function propostas(){
+  const p = data.propostas;
+  $('v-propostas').innerHTML = `<h3 style="margin-bottom:1rem">Propostas recebidas</h3>${p.length ? `<div style="display:grid;gap:.8rem">${p.map(x=>{ const im = M.byId(x.imovel); const pct = im ? Math.round(x.valor/im.preco*100) : 100; return `<div class="prop-card"><div><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><b>${M.esc(x.nome)}</b><span class="badge ${badge(x.status)}">${x.status}</span></div><div class="small muted">${M.esc(x.titulo)} · início ${M.dateBR(x.inicio)} · ${M.esc(x.prazo)}</div>${x.obs?`<div class="small" style="margin-top:.3rem">“${M.esc(x.obs)}”</div>`:''}</div><div style="text-align:right"><div class="val tnum">${M.brl(x.valor)}<span class="small muted">/mês</span></div><div class="small muted">${pct}% do valor pedido</div>${x.status==='em análise'?`<div class="row-actions" style="justify-content:flex-end;margin-top:.5rem"><button class="btn btn-primary btn-sm" onclick="proposta(${x.id},'aceita')">Aceitar</button><button class="btn btn-outline btn-sm" onclick="proposta(${x.id},'recusada')">Recusar</button></div>`:''}</div></div>`; }).join('')}</div>` : '<div class="notice info">Nenhuma proposta recebida ainda.</div>'}`;
+}
+function proposta(id, status){ data.propostas = data.propostas.map(p=>p.id===id?Object.assign(p,{status}):p); route(); M.toast(status==='aceita'?'Proposta aceita. Vamos preparar o contrato.':'Proposta recusada.'); }
+
+/* ----- documentos ----- */
+function documentos(){
+  const docs = [['Contrato de locação — Aldeota','Assinado digitalmente em 02/11/2025','ok','Assinado'],['Laudo de vistoria — Aldeota','Fotos e checklist de entrada','ok','Concluído'],['Contrato de locação — Cocó','Aguardando assinatura do inquilino','warn','Pendente'],['Comprovante de IPTU 2026','Envie o carnê ou a guia anual','off','Faltando'],['Apólice do seguro-fiança','Porto Seguro · vigência 12 meses','ok','Vigente'],['Termo de autorização de anúncio','Autoriza a mora. a divulgar o imóvel','ok','Assinado']];
+  $('v-documentos').innerHTML = `<div class="section-head" style="margin-bottom:1rem"><h3 style="margin:0">Documentos</h3><button class="btn btn-outline btn-sm" onclick="MORA.toast('Selecione o arquivo no seu computador para enviar.')">${M.icon.plus}Enviar documento</button></div><div class="docs">${docs.map(d=>`<div class="doc">${M.icon.doc}<div><b>${d[0]}</b><span>${d[1]}</span><div style="margin-top:.4rem"><span class="badge ${d[2]}">${d[3]}</span></div></div></div>`).join('')}</div>`;
+}
+
+/* ----- mensagens ----- */
+let threadSel = null;
+function mensagens(){
+  const ms = data.mensagens; if(!ms.length){ $('v-mensagens').innerHTML = '<h3 style="margin-bottom:1rem">Mensagens</h3><div class="notice info">Nenhuma mensagem ainda. Quando alguém escrever sobre um imóvel seu, a conversa aparece aqui.</div>'; return; }
+  const threads = {}; ms.forEach(m=>{ const k = m.de+'|'+m.imovel; (threads[k] = threads[k]||[]).push(m); });
+  const keys = Object.keys(threads); if(!threadSel || !threads[threadSel]) threadSel = keys[0];
+  const t = threads[threadSel]; const first = t[0];
+  const replies = M.store.get('respostas', {})[threadSel] || [];
+  const all = t.map(m=>({me:false, texto:m.texto, quando:m.quando})).concat(replies).sort((a,b)=>a.quando.localeCompare(b.quando));
+  $('v-mensagens').innerHTML = `<h3 style="margin-bottom:1rem">Mensagens</h3><div class="thread"><div class="thread-list">${keys.map(k=>`<button class="${k===threadSel?'on':''}" onclick="threadSel=${JSON.stringify(k)};mensagens()"><b>${M.esc(threads[k][0].de)}</b><span>${M.esc(threads[k][0].titulo)}</span><span>${M.esc(threads[k][threads[k].length-1].texto)}</span></button>`).join('')}</div>
+  <div class="chatbox"><div style="padding:.9rem 1rem;border-bottom:1px solid var(--line)"><b>${M.esc(first.de)}</b><div class="small muted">sobre <a href="imovel.html?id=${first.imovel}" style="color:var(--green);font-weight:600">${M.esc(first.titulo)}</a></div></div>
+  <div class="chat-msgs" id="chatMsgs">${all.map(m=>`<div class="bubble ${m.me?'me':''}">${M.esc(m.texto)}<time>${new Date(m.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</time></div>`).join('')}</div>
+  <form class="chat-input" onsubmit="return responder(event)"><input class="input" id="reply" placeholder="Escreva sua resposta…" autocomplete="off" required><button class="btn btn-primary btn-sm" type="submit">Enviar</button></form></div></div>`;
+  const box = $('chatMsgs'); box.scrollTop = box.scrollHeight;
+}
+function responder(e){ e.preventDefault(); const r = M.store.get('respostas', {}); (r[threadSel] = r[threadSel]||[]).push({me:true, texto:$('reply').value, quando:new Date().toISOString()}); M.store.set('respostas', r); mensagens(); return false; }
+
+/* ----- cadastrar imóvel (assistente em 4 etapas) ----- */
+let wiz = null, wizStep = 1, miniMap = null, miniMarker = null;
+function cadastrar(){
+  if(!wiz) wiz = M.store.get('rascunho', {titulo:'', tipo:'Apartamento', endereco:'', bairro:'Aldeota', quartos:2, banheiros:1, vagas:1, area:65, desc:'', fotos:[], preco:'', condominio:'', iptu:'', mobiliado:false, pets:true, comodidades:[], lat:null, lng:null});
+  const b = M.BAIRROS[wiz.bairro] || M.BAIRROS.Aldeota; if(wiz.lat==null){ wiz.lat = b.lat; wiz.lng = b.lng; }
+  $('v-cadastrar').innerHTML = `<div class="wizard"><div class="panel">
+    <h3 style="margin-bottom:.4rem">Cadastre seu imóvel</h3>
+    <div class="stepper" id="stepper"></div>
+    <form id="wform" onsubmit="return false">
+    <div class="wstep" data-s="1">
+      <div class="form-row"><div class="field-group" style="grid-column:1/-1"><label for="wTitulo">Título do anúncio</label><input id="wTitulo" placeholder="Ex.: Apartamento 2 quartos na Aldeota" value="${M.esc(wiz.titulo)}" required></div></div>
+      <div class="form-row"><div class="field-group"><label for="wTipo">Tipo de imóvel</label><select id="wTipo">${M.TIPOS.map(t=>`<option ${t===wiz.tipo?'selected':''}>${t}</option>`).join('')}</select></div><div class="field-group"><label for="wBairro">Bairro</label><select id="wBairro">${Object.keys(M.BAIRROS).map(t=>`<option ${t===wiz.bairro?'selected':''}>${t}</option>`).join('')}</select></div></div>
+      <div class="field-group"><label for="wEnd">Endereço</label><input id="wEnd" placeholder="Ex.: Rua Silva Jatahy, 123 — apto 801" value="${M.esc(wiz.endereco)}" required><span class="hint">O número e o complemento ficam ocultos no anúncio.</span></div>
+      <div class="form-row"><div class="field-group"><label for="wQ">Quartos</label><select id="wQ">${[0,1,2,3,4,5].map(n=>`<option ${n===+wiz.quartos?'selected':''}>${n}</option>`).join('')}</select></div><div class="field-group"><label for="wB">Banheiros</label><select id="wB">${[1,2,3,4,5].map(n=>`<option ${n===+wiz.banheiros?'selected':''}>${n}</option>`).join('')}</select></div><div class="field-group"><label for="wV">Vagas</label><select id="wV">${[0,1,2,3,4].map(n=>`<option ${n===+wiz.vagas?'selected':''}>${n}</option>`).join('')}</select></div><div class="field-group"><label for="wA">Área (m²)</label><input id="wA" type="number" min="10" value="${wiz.area}" required></div></div>
+      <div class="field-group"><label>Localização no mapa <span class="opt">(arraste o marcador ou clique no mapa)</span></label><div class="minimap" id="miniMap"></div></div>
+      <div class="field-group"><label for="wDesc">Descrição</label><textarea id="wDesc" placeholder="Conte o que torna o imóvel especial: iluminação, vizinhança, reformas, o que está incluso…">${M.esc(wiz.desc)}</textarea></div>
+      <div class="field-group"><label>Comodidades</label><div class="chips" id="wCom">${M.COMODIDADES.map(c=>`<label class="chip ${wiz.comodidades.includes(c)?'on':''}"><input type="checkbox" value="${c}" ${wiz.comodidades.includes(c)?'checked':''}>${c}</label>`).join('')}</div></div>
+    </div>
+    <div class="wstep" data-s="2">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Adicionar fotos">${M.icon.photo}<b>Adicione as fotos do imóvel</b>Arraste e solte as fotos aqui ou clique para selecionar. A primeira foto será a capa.<input type="file" id="wFile" accept="image/*" multiple hidden></div>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="hint muted small">Dica: fotos na horizontal, com as luzes acesas e cortinas abertas, recebem até 3x mais contatos.</p>
+    </div>
+    <div class="wstep" data-s="3">
+      <div class="form-row"><div class="field-group"><label for="wPreco">Aluguel (R$/mês)</label><input id="wPreco" type="number" min="100" step="10" value="${wiz.preco}" required></div><div class="field-group"><label for="wCond">Condomínio (R$/mês)</label><input id="wCond" type="number" min="0" step="10" value="${wiz.condominio}"></div><div class="field-group"><label for="wIptu">IPTU (R$/mês)</label><input id="wIptu" type="number" min="0" step="5" value="${wiz.iptu}"></div></div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap"><label class="check"><input type="checkbox" id="wMob" ${wiz.mobiliado?'checked':''}> Mobiliado</label><label class="check"><input type="checkbox" id="wPets" ${wiz.pets?'checked':''}> Aceita pets</label></div>
+      <div class="notice info" id="sugestao"></div>
+    </div>
+    <div class="wstep" data-s="4">
+      <dl class="summary" id="resumo"></dl>
+      <label class="check"><input type="checkbox" id="wAceite"> Declaro que sou proprietário ou tenho autorização para anunciar este imóvel.</label>
+      <div class="notice ok">Após publicar, nossa equipe revisa o anúncio em até 24 horas úteis. Você pode editar ou pausar quando quiser.</div>
+    </div>
+    </form>
+    <div class="wnav"><button class="btn btn-outline" id="wPrev" onclick="wgo(-1)">Voltar</button><div style="display:flex;gap:.6rem"><button class="btn btn-ghost" onclick="wsave()">Salvar rascunho</button><button class="btn btn-primary" id="wNext" onclick="wgo(1)">Salvar e continuar ${M.icon.chev}</button></div></div>
+  </div>
+  <aside class="preview"><div class="panel"><div class="head"><span>Prévia do anúncio</span><span class="badge off">Rascunho</span></div><div id="previewCard"></div></div></aside></div>`;
+  // mini mapa
+  miniMap = M.createMap('miniMap', {center:[wiz.lat, wiz.lng], zoom:15, scroll:false});
+  miniMarker = L.marker([wiz.lat, wiz.lng], {draggable:true, icon:L.divIcon({className:'', html:'<div class="price-pin">Aqui</div>', iconSize:[0,0], iconAnchor:[0,8]})}).addTo(miniMap);
+  miniMarker.on('dragend', () => { const p = miniMarker.getLatLng(); wiz.lat = p.lat; wiz.lng = p.lng; });
+  miniMap.on('click', (e) => { miniMarker.setLatLng(e.latlng); wiz.lat = e.latlng.lat; wiz.lng = e.latlng.lng; });
+  $('wBairro').addEventListener('change', () => { const b = M.BAIRROS[$('wBairro').value]; wiz.lat = b.lat; wiz.lng = b.lng; miniMarker.setLatLng([b.lat,b.lng]); miniMap.flyTo([b.lat,b.lng], 15); wread(); });
+  $('wform').addEventListener('input', wread);
+  $('wCom').addEventListener('change', (e) => { e.target.closest('.chip').classList.toggle('on', e.target.checked); wread(); });
+  // fotos
+  const drop = $('drop'), file = $('wFile');
+  drop.addEventListener('click', ()=>file.click()); drop.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' ') file.click(); });
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e=>addFiles(e.dataTransfer.files)); file.addEventListener('change', ()=>addFiles(file.files));
+  wshow(wizStep); wread();
+}
+function addFiles(files){
+  [...files].filter(f=>f.type.startsWith('image/')).slice(0, 8 - wiz.fotos.length).forEach(f => {
+    const img = new Image(); const url = URL.createObjectURL(f);
+    img.onload = () => { const c = document.createElement('canvas'); const s = Math.min(1, 900/img.width); c.width = img.width*s; c.height = img.height*s; c.getContext('2d').drawImage(img,0,0,c.width,c.height); wiz.fotos.push(c.toDataURL('image/jpeg', .78)); URL.revokeObjectURL(url); thumbs(); wread(); };
+    img.src = url;
+  });
+}
+function thumbs(){ $('thumbs').innerHTML = wiz.fotos.map((f,i)=>`<div><img src="${f}" alt="Foto ${i+1}">${i===0?'<span class="cover">Capa</span>':''}<button type="button" aria-label="Remover" onclick="wiz.fotos.splice(${i},1);thumbs();wread()">${M.icon.x}</button></div>`).join(''); }
+function wread(){
+  if(!$('wTitulo')) return;
+  Object.assign(wiz, {titulo:$('wTitulo').value, tipo:$('wTipo').value, bairro:$('wBairro').value, endereco:$('wEnd').value, quartos:+$('wQ').value, banheiros:+$('wB').value, vagas:+$('wV').value, area:+$('wA').value, desc:$('wDesc').value, preco:$('wPreco').value, condominio:$('wCond').value, iptu:$('wIptu').value, mobiliado:$('wMob').checked, pets:$('wPets').checked, comodidades:[...document.querySelectorAll('#wCom input:checked')].map(i=>i.value)});
+  const fake = Object.assign({}, wiz, {id:'novo', preco:+wiz.preco||0, fotos: wiz.fotos.length ? wiz.fotos.map(f=>[f,f]) : [['assets/img/sala-clara.jpg','assets/img/sala-clara.jpg']], titulo: wiz.titulo || 'Título do anúncio', destaque:false});
+  $('previewCard').innerHTML = M.cardHtml(fake, {row:false}).replace(/<a class="media" href="[^"]*"/, '<a class="media" href="#cadastrar"').replace(/<h3><a href="[^"]*">[^<]*<\/a><\/h3>/, `<h3>${M.esc(fake.titulo)}</h3>`);
+  // sugestão de preço
+  const same = M.IMOVEIS.filter(i=>i.bairro===wiz.bairro && i.tipo===wiz.tipo); const ref = same.length ? same : M.IMOVEIS.filter(i=>i.bairro===wiz.bairro);
+  if(ref.length){ const m2 = ref.reduce((s,i)=>s+i.preco/i.area,0)/ref.length; const sug = Math.round(m2*wiz.area/50)*50; $('sugestao').textContent = `Imóveis parecidos em ${wiz.bairro} são anunciados em média por ${M.brl(m2.toFixed(0))}/m². Para ${wiz.area} m², sugerimos algo perto de ${M.brl(sug)}/mês.`; } else { $('sugestao').textContent = 'Ainda não temos referência de preço para esta região.'; }
+  // resumo
+  const total = (+wiz.preco||0)+(+wiz.condominio||0)+(+wiz.iptu||0);
+  $('resumo').innerHTML = [['Título',wiz.titulo||'—'],['Tipo',wiz.tipo],['Endereço',(wiz.endereco||'—')+' · '+wiz.bairro],['Área',wiz.area+' m²'],['Quartos / banheiros / vagas',`${wiz.quartos} / ${wiz.banheiros} / ${wiz.vagas}`],['Fotos',wiz.fotos.length+' enviadas'],['Aluguel',M.brl(wiz.preco)],['Total mensal estimado',M.brl(total)],['Comodidades',wiz.comodidades.join(', ')||'—']].map(r=>`<dt>${r[0]}</dt><dd>${M.esc(r[1])}</dd>`).join('');
+}
+function wshow(s){
+  wizStep = s; document.querySelectorAll('.wstep').forEach(el=>el.classList.toggle('on', +el.dataset.s===s));
+  $('stepper').innerHTML = ['Informações','Fotos','Valores','Publicar'].map((n,i)=>`<span class="s ${i+1===s?'on':''} ${i+1<s?'done':''}"><i>${i+1<s?'✓':i+1}</i>${n}</span>${i<3?'<span class="arrow">›</span>':''}`).join('');
+  $('wPrev').style.visibility = s===1?'hidden':'visible'; $('wNext').innerHTML = s===4 ? 'Publicar anúncio' : 'Salvar e continuar '+M.icon.chev;
+  if(s===1 && miniMap) setTimeout(()=>miniMap.invalidateSize(), 60);
+  if(s===2) thumbs();
+}
+function wsave(){ M.store.set('rascunho', wiz); M.toast('Rascunho salvo.'); }
+function wgo(d){
+  wread();
+  if(d>0){
+    if(wizStep===1 && (!wiz.titulo || !wiz.endereco || !wiz.area)){ M.toast('Preencha título, endereço e área para continuar.'); return; }
+    if(wizStep===3 && !(+wiz.preco>0)){ M.toast('Informe o valor do aluguel.'); return; }
+    if(wizStep===4){ if(!$('wAceite').checked){ M.toast('Confirme a declaração para publicar.'); return; } publicar(); return; }
+  }
+  M.store.set('rascunho', wiz); wshow(Math.min(4, Math.max(1, wizStep+d)));
+}
+function publicar(){
+  const extra = M.store.get('imoveis', []);
+  const novo = Object.assign({}, wiz, {id:'u'+Date.now(), preco:+wiz.preco, condominio:+wiz.condominio||0, iptu:+wiz.iptu||0, fotos: wiz.fotos.length ? wiz.fotos.map(f=>[f,f]) : [['assets/img/sala-clara.jpg','assets/img/sala-clara.jpg']], status:'ativo', destaque:false, cidade:(M.BAIRROS[wiz.bairro]||{}).cidade, corretor:{nome:u.nome, creci:u.papel==='corretor'?'Corretor parceiro':'Proprietário', foto:M.initials(u.nome)}, criado:new Date().toISOString()});
+  extra.unshift(novo); try{ M.store.set('imoveis', extra); }catch(e){ M.toast('As fotos são grandes demais para salvar neste navegador. Remova algumas e tente de novo.'); return; }
+  M.store.del('rascunho'); wiz = null; wizStep = 1; M.toast('Anúncio publicado! Ele já aparece na busca.'); location.hash = '#imoveis';
+}
+start();
+</script>
+</body>
+</html>

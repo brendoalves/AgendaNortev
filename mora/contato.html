@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>Contato — mora.</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+.contact{display:grid;grid-template-columns:1fr 380px;gap:2.5rem;align-items:start;padding-bottom:3rem}
+.channels{display:grid;gap:.9rem}
+.channel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.2rem;display:flex;gap:.9rem;align-items:flex-start}
+.channel svg{width:22px;height:22px;color:var(--green);flex:none;margin-top:.1rem}
+.channel b{display:block;font-family:var(--font-head)}.channel span{font-size:.88rem;color:var(--muted)}
+.channel .val{font-weight:700;color:var(--ink);user-select:all}
+.map{height:300px;margin-top:.5rem}
+.jobs{display:grid;gap:.7rem}
+.job{background:var(--surface);border-radius:var(--radius-sm);border:1px solid var(--line);padding:1rem 1.2rem;display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}
+.job b{font-family:var(--font-head)}.job span{font-size:.85rem;color:var(--muted);display:block}
+@media (max-width:900px){.contact{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header id="header"></header>
+<div class="wrap page-head"><div class="eyebrow">Contato</div><h1>Fale com a mora.</h1><p class="lead">Atendimento de segunda a sexta, das 8h às 19h, e sábados das 8h às 13h. Respondemos em até 2 horas úteis.</p></div>
+<div class="wrap contact">
+  <div class="panel" id="cPanel">
+    <h3>Envie uma mensagem</h3>
+    <form class="form" onsubmit="return enviar(event)">
+      <div class="form-row"><div class="field-group"><label for="nome">Nome</label><input id="nome" required></div><div class="field-group"><label for="email">E-mail</label><input id="email" type="email" required></div></div>
+      <div class="form-row"><div class="field-group"><label for="tel">WhatsApp <span class="opt">(opcional)</span></label><input id="tel" inputmode="tel"></div><div class="field-group"><label for="assunto">Assunto</label><select id="assunto"><option>Quero alugar um imóvel</option><option>Quero anunciar meu imóvel</option><option>Já sou inquilino</option><option>Já sou proprietário</option><option>Parceria de corretores</option><option>Imprensa</option><option>Outro</option></select></div></div>
+      <div class="field-group"><label for="msg">Mensagem</label><textarea id="msg" required placeholder="Como podemos ajudar?"></textarea></div>
+      <button class="btn btn-primary btn-lg" type="submit">Enviar mensagem</button>
+    </form>
+  </div>
+  <aside class="channels">
+    <div class="channel"><span data-i="chat"></span><div><b>WhatsApp</b><span class="val">(85) 9 8000-4512</span><span>Atendimento e agendamento de visitas</span></div></div>
+    <div class="channel"><span data-i="building"></span><div><b>Telefone</b><span class="val">(85) 3000-4512</span><span>Central de atendimento</span></div></div>
+    <div class="channel"><span data-i="doc"></span><div><b>E-mail</b><span class="val">ola@mora.imb.br</span><span>Parcerias: parceiros@mora.imb.br</span></div></div>
+    <div class="channel"><span data-i="pin"></span><div><b>Escritório</b><span class="val">Av. Santos Dumont, 1510 — sala 1201</span><span>Aldeota, Fortaleza-CE · CEP 60150-161</span><div class="map" id="map"></div></div></div>
+  </aside>
+</div>
+<section class="section band-sand" id="trabalhe"><div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Trabalhe conosco</div><h2>Vagas abertas</h2><p class="lead">Escritório na Aldeota, modelo híbrido. Envie seu currículo para pessoas@mora.imb.br com o nome da vaga no assunto.</p></div></div>
+  <div class="jobs">
+    <div class="job"><div><b>Analista de atendimento</b><span>Presencial · Fortaleza · CLT</span></div><span class="badge ok">2 vagas</span></div>
+    <div class="job"><div><b>Vistoriador(a) de imóveis</b><span>Externo · Fortaleza e região · PJ</span></div><span class="badge ok">3 vagas</span></div>
+    <div class="job"><div><b>Desenvolvedor(a) front-end</b><span>Híbrido · Fortaleza · CLT</span></div><span class="badge ok">1 vaga</span></div>
+    <div class="job"><div><b>Analista de dados</b><span>Híbrido · Fortaleza · CLT</span></div><span class="badge warn">Em breve</span></div>
+  </div>
+</div></section>
+<footer id="footer"></footer>
+<script src="assets/vendor/leaflet.js"></script><script src="assets/js/data.js"></script><script src="assets/js/app.js"></script><script src="assets/js/map.js"></script>
+<script>
+const M = MORA; document.querySelectorAll('.channel span[data-i]').forEach(s => s.innerHTML = M.icon[s.dataset.i]);
+const map = M.createMap('map', {center:[-3.7355,-38.4995], zoom:16, scroll:false});
+L.marker([-3.7355,-38.4995], {icon:L.divIcon({className:'', html:'<div class="price-pin">mora.</div>', iconSize:[0,0], iconAnchor:[0,8]})}).addTo(map);
+const u = M.user(); if(u){ document.getElementById('nome').value = u.nome; document.getElementById('email').value = u.email; }
+function enviar(e){ e.preventDefault(); const c = M.store.get('contatos', []); c.unshift({nome:document.getElementById('nome').value, email:document.getElementById('email').value, assunto:document.getElementById('assunto').value, msg:document.getElementById('msg').value, quando:new Date().toISOString()}); M.store.set('contatos', c); document.getElementById('cPanel').innerHTML = `<div style="text-align:center;padding:2rem 0;display:grid;gap:.8rem;justify-items:center"><span style="width:64px;height:64px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center">${M.icon.check.replace('<svg','<svg width="30" height="30"')}</span><h3>Mensagem recebida</h3><p class="lead">Obrigado, ${M.esc(document.getElementById('nome').value.split(' ')[0])}. Respondemos em até 2 horas úteis no e-mail informado.</p><a class="btn btn-outline" href="index.html">Voltar ao início</a></div>`; return false; }
+</script>
+</body>
+</html>

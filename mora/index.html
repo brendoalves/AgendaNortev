@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>mora. — Imóveis para alugar em Fortaleza</title>
+<meta name="description" content="Encontre apartamentos, casas e studios para alugar em Fortaleza e região. Busque pelo mapa, agende visitas e assine tudo online.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.destaques .section-head a{font-weight:700;color:var(--green);display:inline-flex;align-items:center;gap:.2rem}
+.explore .filters{margin:1.4rem 0}
+.owner{display:grid;grid-template-columns:1fr 1.1fr;gap:3rem;align-items:center}
+.owner .photo{border-radius:var(--radius);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--shadow-lg)}
+.owner .photo img{width:100%;height:100%;object-fit:cover}
+.owner .actions{display:flex;gap:1rem;align-items:center;margin-top:1.6rem;flex-wrap:wrap}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;padding:2rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.quote{background:var(--surface);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:1rem}
+.quote p{color:var(--ink);font-size:1rem}
+.quote .who{display:flex;align-items:center;gap:.7rem;font-size:.85rem;color:var(--muted)}
+.quote .who b{display:block;color:var(--ink)}
+.quote .avatar{width:38px;height:38px;border-radius:50%;background:var(--green-100);color:var(--green-700);display:grid;place-items:center;font-weight:800}
+.broker-band{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center}
+.broker-band ul{margin:1rem 0 0;padding:0;list-style:none;display:grid;gap:.6rem}
+.broker-band li{display:flex;gap:.6rem;align-items:center}
+.broker-band li svg{width:18px;height:18px;color:#3dbb73;flex:none}
+@media (max-width:900px){.owner,.broker-band{grid-template-columns:1fr}.numbers{grid-template-columns:1fr 1fr;gap:1.2rem}.quotes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header id="header"></header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Seu próximo lar começa aqui<span class="dot">.</span></h1>
+      <p class="lead">Imóveis para alugar em Fortaleza e região. Busque pelo mapa, agende a visita e assine o contrato sem sair de casa.</p>
+      <form class="search-bar" action="imoveis.html" method="get" id="heroSearch">
+        <label class="field"><span class="sr-only">Bairro ou cidade</span><span aria-hidden="true"></span>
+          <select name="bairro" id="hBairro"><option value="">Bairro ou cidade</option></select></label>
+        <label class="field"><span class="sr-only">Tipo de imóvel</span><span aria-hidden="true"></span>
+          <select name="tipo" id="hTipo"><option value="">Tipo de imóvel</option></select></label>
+        <button class="btn btn-primary" type="submit" id="hGo">Buscar imóveis</button>
+      </form>
+    </div>
+    <div class="hero-media"><img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=75" data-fb="assets/img/hero-varanda.jpg" onerror="if(this.src!==this.dataset.fb){this.src=this.dataset.fb}else{this.onerror=null}" alt="Varanda de apartamento com vista para os prédios de Fortaleza" fetchpriority="high"></div>
+  </div>
+</section>
+
+<section class="section destaques">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="eyebrow">Encontre seu espaço</div><h2>Um lugar com a sua cara</h2></div>
+      <a href="imoveis.html">Ver todos os imóveis <span id="chev1"></span></a>
+    </div>
+    <div class="grid-3" id="destaques"></div>
+  </div>
+</section>
+
+<section class="section band-green explore">
+  <div class="wrap">
+    <div class="section-head">
+      <div><h2>Explore pelo mapa</h2><p class="lead">Escolha a região e descubra imóveis perto de você. Passe o mouse nos preços e clique para ver o imóvel.</p></div>
+    </div>
+    <div class="filters">
+      <label class="pill"><span id="ic-pin"></span><select id="mBairro"><option value="">Fortaleza, CE</option></select></label>
+      <label class="pill"><span id="ic-tag"></span><select id="mPreco"><option value="">Preço</option><option value="1500">Até R$ 1.500</option><option value="2500">Até R$ 2.500</option><option value="4000">Até R$ 4.000</option><option value="99999">Qualquer valor</option></select></label>
+      <label class="pill"><span id="ic-bed"></span><select id="mQuartos"><option value="">Quartos</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+      <a class="btn btn-ghost btn-sm" href="imoveis.html">Abrir busca completa</a>
+    </div>
+    <div class="map" id="homeMap" role="region" aria-label="Mapa de imóveis em Fortaleza"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap owner">
+    <div class="photo"><img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1000&q=75" data-fb="assets/img/chaves.jpg" onerror="if(this.src!==this.dataset.fb){this.src=this.dataset.fb}else{this.onerror=null}" alt="Chaves com chaveiro em formato de casa sobre a mesa"></div>
+    <div>
+      <div class="eyebrow">Para proprietários</div>
+      <h2>Seu imóvel merece ser visto.</h2>
+      <p class="lead" style="margin:.6rem 0 1.4rem">Cadastre, publique e acompanhe tudo em um só lugar.</p>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><div><strong>Cadastre seu imóvel</strong><p>Inclua as informações e fotos em poucos minutos.</p></div></div>
+        <div class="step"><span class="n">2</span><div><strong>Receba propostas</strong><p>Conecte-se com interessados de forma rápida e segura.</p></div></div>
+        <div class="step"><span class="n">3</span><div><strong>Acompanhe as visitas</strong><p>Organize e acompanhe os agendamentos pelo portal.</p></div></div>
+      </div>
+      <div class="actions"><a class="btn btn-primary" href="portal.html#cadastrar">Anunciar meu imóvel</a><a class="btn btn-ghost" href="portal.html">Acessar meu portal</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <div class="numbers">
+      <div class="stat"><b class="tnum">1.240</b><span>imóveis alugados em 2025</span></div>
+      <div class="stat"><b class="tnum">9 dias</b><span>tempo médio para alugar</span></div>
+      <div class="stat"><b class="tnum">38</b><span>bairros atendidos</span></div>
+      <div class="stat"><b class="tnum">4,9</b><span>nota média dos clientes</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section band-sand">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Quem já alugou</div><h2>Histórias de quem mudou com a mora.</h2></div></div>
+    <div class="quotes" id="quotes"></div>
+  </div>
+</section>
+
+<section class="section band-navy">
+  <div class="wrap broker-band">
+    <div>
+      <div class="eyebrow" style="color:#3dbb73">Para corretores</div>
+      <h2>Cadastre-se como corretor parceiro</h2>
+      <p style="opacity:.8;margin-top:.6rem;max-width:52ch">Receba leads qualificados da sua região, gerencie visitas e propostas pelo portal e ganhe comissão em cada contrato fechado.</p>
+      <ul>
+        <li><span id="ck1"></span>Leads por bairro de atuação</li>
+        <li><span id="ck2"></span>Agenda de visitas integrada</li>
+        <li><span id="ck3"></span>Contratos e laudos digitais</li>
+      </ul>
+    </div>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:flex-end"><a class="btn btn-primary btn-lg" href="corretor.html">Quero ser parceiro</a><a class="btn btn-lg" style="border-color:rgba(255,255,255,.4);color:#fff" href="sobre.html">Conheça a mora.</a></div>
+  </div>
+</section>
+
+<footer id="footer"></footer>
+
+<script src="assets/vendor/leaflet.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/map.js"></script>
+<script>
+(function(){
+  const M = MORA;
+  // ícones
+  document.querySelectorAll('.search-bar .field span[aria-hidden]').forEach((s,i)=> s.innerHTML = i===0 ? M.icon.pin : M.icon.home);
+  document.getElementById('hGo').insertAdjacentHTML('afterbegin', M.icon.search);
+  document.getElementById('chev1').innerHTML = M.icon.chev;
+  document.getElementById('ic-pin').innerHTML = M.icon.pin; document.getElementById('ic-tag').innerHTML = M.icon.tag; document.getElementById('ic-bed').innerHTML = M.icon.bed;
+  ['ck1','ck2','ck3'].forEach(id => document.getElementById(id).innerHTML = M.icon.check);
+
+  // selects
+  const bairros = Object.keys(M.BAIRROS);
+  const fill = (sel, items) => items.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; sel.appendChild(o); });
+  fill(document.getElementById('hBairro'), bairros); fill(document.getElementById('mBairro'), bairros); fill(document.getElementById('hTipo'), M.TIPOS);
+
+  // destaques
+  const all = M.all();
+  document.getElementById('destaques').innerHTML = all.filter(i=>i.destaque).slice(0,3).map(i => M.cardHtml(i)).join('');
+
+  // depoimentos
+  document.getElementById('quotes').innerHTML = M.DEPOIMENTOS.map(d => `<figure class="quote"><p>“${M.esc(d.texto)}”</p><figcaption class="who"><span class="avatar">${M.initials(d.nome)}</span><span><b>${M.esc(d.nome)}</b>${M.esc(d.papel)}</span></figcaption></figure>`).join('');
+
+  // mapa
+  const map = M.createMap('homeMap', {zoom:13, scroll:false});
+  let layer = null;
+  const draw = () => {
+    const b = document.getElementById('mBairro').value, p = Number(document.getElementById('mPreco').value||0), q = Number(document.getElementById('mQuartos').value||0);
+    const list = all.filter(i => (!b || i.bairro===b) && (!p || i.preco<=p) && (!q || i.quartos>=q));
+    if(layer) map.removeLayer(layer.group);
+    layer = M.addMarkers(map, list);
+    if(b && M.BAIRROS[b]) map.flyTo([M.BAIRROS[b].lat, M.BAIRROS[b].lng], 15);
+    else if(list.length) map.fitBounds(layer.group.getBounds().pad(0.15), {maxZoom:14});
+  };
+  ['mBairro','mPreco','mQuartos'].forEach(id => document.getElementById(id).addEventListener('change', e => { e.target.closest('.pill').classList.toggle('active', !!e.target.value); draw(); }));
+  draw();
+  const first = all.find(i => i.id===1); if(first && layer.markers[1]) setTimeout(()=>layer.markers[1].openPopup(), 600);
+})();
+</script>
+</body>
+</html>

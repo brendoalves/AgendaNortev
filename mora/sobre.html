@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>Quem somos — mora.</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+.about-hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;padding-block:3.5rem}
+.about-hero .photo{border-radius:var(--radius);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--shadow-lg)}
+.about-hero img{width:100%;height:100%;object-fit:cover}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+.person{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.4rem;text-align:center;display:flex;flex-direction:column;gap:.3rem;align-items:center}
+.person .avatar{width:72px;height:72px;border-radius:50%;background:var(--green-100);color:var(--green-700);display:grid;place-items:center;font-family:var(--font-head);font-weight:800;font-size:1.4rem;margin-bottom:.5rem}
+.person b{font-family:var(--font-head)}.person span{font-size:.82rem;color:var(--muted)}
+.timeline{display:grid;gap:0;border-left:2px solid var(--green-100);margin-left:.5rem}
+.timeline div{padding:0 0 1.6rem 1.4rem;position:relative}
+.timeline div::before{content:"";position:absolute;left:-7px;top:.35rem;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--bg)}
+.timeline b{font-family:var(--font-head);color:var(--green);display:block;font-size:.85rem;letter-spacing:.04em}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem}
+@media (max-width:900px){.about-hero .wrap,.values{grid-template-columns:1fr}.team,.numbers{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header id="header"></header>
+<section class="hero about-hero"><div class="wrap">
+  <div><div class="eyebrow">Quem somos</div><h1>Uma imobiliária feita para quem aluga.</h1><p class="lead" style="margin-top:1rem">A mora. nasceu em Fortaleza em 2021 com uma ideia simples: alugar um imóvel deveria ser tão fácil quanto pedir um carro pelo celular. Hoje somos a maior plataforma de locação residencial do Ceará, com corretores parceiros em 38 bairros.</p></div>
+  <div class="photo"><img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=75" data-fb="assets/img/sala-clara.jpg" onerror="if(this.src!==this.dataset.fb){this.src=this.dataset.fb}else{this.onerror=null}" alt="Equipe da mora. em reunião no escritório"></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="numbers">
+    <div class="stat"><b class="tnum">2021</b><span>ano de fundação, na Aldeota</span></div>
+    <div class="stat"><b class="tnum">3.800+</b><span>contratos assinados</span></div>
+    <div class="stat"><b class="tnum">120</b><span>corretores parceiros</span></div>
+    <div class="stat"><b class="tnum">0,8%</b><span>inadimplência da carteira</span></div>
+  </div>
+</div></section>
+
+<section class="section band-sand"><div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">No que acreditamos</div><h2>Três compromissos</h2></div></div>
+  <div class="values">
+    <div class="feature"><span class="ico" data-i="shield"></span><h3>Transparência no preço</h3><p>Aluguel, condomínio e IPTU aparecem juntos em todo anúncio. Sem taxa surpresa para inquilino nem para proprietário.</p></div>
+    <div class="feature"><span class="ico" data-i="users"></span><h3>Gente antes de tecnologia</h3><p>O app resolve a burocracia, mas quem acompanha a visita e negocia é um corretor de verdade, da sua região.</p></div>
+    <div class="feature"><span class="ico" data-i="home"></span><h3>Morar bem é direito</h3><p>Sem fiador obrigatório, análise de crédito em 24 horas e opções de garantia acessíveis para quem está começando.</p></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap grid-2" style="gap:3rem;align-items:start">
+  <div><div class="eyebrow">Nossa história</div><h2 style="margin-bottom:1.4rem">De três corretores a uma plataforma</h2>
+    <div class="timeline">
+      <div><b>2021</b>Três corretores da Aldeota se juntam para anunciar imóveis em um site com mapa, cansados de planilhas e grupos de WhatsApp.</div>
+      <div><b>2022</b>Lançamento do portal do proprietário e do contrato 100% digital. Primeiros 500 contratos.</div>
+      <div><b>2023</b>Programa de corretores parceiros. Expansão para Eusébio, Aquiraz e Caucaia.</div>
+      <div><b>2024</b>Administração completa com repasse garantido. Carteira passa de 1.500 imóveis.</div>
+      <div><b>2025</b>Novo site com busca pelo mapa, agendamento instantâneo e sugestão de preço por inteligência de dados.</div>
+    </div></div>
+  <div><div class="eyebrow">Quem faz</div><h2 style="margin-bottom:1.4rem">Time de liderança</h2>
+    <div class="team" style="grid-template-columns:1fr 1fr">
+      <div class="person"><span class="avatar">RN</span><b>Rafael Nogueira</b><span>Fundador e diretor comercial · CRECI-CE 9.871</span></div>
+      <div class="person"><span class="avatar">MA</span><b>Mariana Albuquerque</b><span>Fundadora e diretora de operações · CRECI-CE 12.345</span></div>
+      <div class="person"><span class="avatar">CT</span><b>Camila Teixeira</b><span>Diretora de parceiros · CRECI-CE 15.202</span></div>
+      <div class="person"><span class="avatar">DF</span><b>Diego Furtado</b><span>Diretor de tecnologia</span></div>
+    </div></div>
+</div></section>
+
+<section class="section band-navy"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap">
+  <div><h2>Quer fazer parte?</h2><p style="opacity:.8;margin-top:.4rem">Somos 46 pessoas no escritório da Aldeota e estamos contratando para atendimento, produto e dados.</p></div>
+  <div style="display:flex;gap:.8rem;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="contato.html#trabalhe">Ver vagas</a><a class="btn btn-lg" style="border-color:rgba(255,255,255,.4);color:#fff" href="corretor.html">Ser corretor parceiro</a></div>
+</div></section>
+<footer id="footer"></footer>
+<script src="assets/js/data.js"></script><script src="assets/js/app.js"></script>
+<script>document.querySelectorAll('.ico[data-i]').forEach(s => s.innerHTML = MORA.icon[s.dataset.i]);</script>
+</body>
+</html>

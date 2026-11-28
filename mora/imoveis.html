@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>Buscar imóveis para alugar — mora.</title>
+<meta name="description" content="Busque imóveis para alugar em Fortaleza com mapa interativo, filtros por bairro, preço, quartos e muito mais.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+body{display:flex;flex-direction:column;min-height:100vh}
+.filterbar{position:sticky;top:var(--header-h);z-index:40;background:var(--surface);border-bottom:1px solid var(--line);padding-block:.7rem}
+.filterbar .wrap{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;max-width:none}
+.filterbar .toggle{margin-left:auto}
+.more{position:absolute;left:0;right:0;top:100%;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow);padding-block:1rem}
+.more .wrap{display:flex;gap:1.4rem;flex-wrap:wrap;align-items:center}
+.layout{display:grid;grid-template-columns:minmax(360px,520px) 1fr;flex:1;min-height:0}
+.results{padding:1.2rem max(20px,env(safe-area-inset-left,0px)) 2rem;display:flex;flex-direction:column;gap:.9rem;height:calc(100vh - var(--header-h) - 62px);overflow:auto}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.results-head h1{font-size:1.25rem}
+.results-head select{border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem;background:var(--surface);font-weight:600;font-size:.85rem}
+.mapcol{position:sticky;top:calc(var(--header-h) + 62px);height:calc(100vh - var(--header-h) - 62px)}
+.mapcol .map{height:100%;border-radius:0}
+.area-btn{position:absolute;left:50%;top:1rem;transform:translateX(-50%);z-index:500}
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--font-head);font-size:1.1rem;margin-bottom:.3rem}
+.chips-active{display:flex;gap:.4rem;flex-wrap:wrap}
+.chips-active .chip{font-size:.78rem;padding:.3rem .7rem}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .results{height:auto;overflow:visible}
+  .mapcol{position:relative;top:0;height:70vh}
+  .layout[data-view="map"] .results{display:none}
+  .layout[data-view="list"] .mapcol{display:none}
+  .filterbar .toggle{margin-left:0;order:-1;width:100%;justify-content:center}
+  .filterbar .toggle button{flex:1;justify-content:center}
+}
+@media (min-width:901px){.toggle{display:none}}
+</style>
+</head>
+<body>
+<header id="header"></header>
+
+<div class="filterbar" id="filterbar">
+  <div class="wrap">
+    <div class="toggle" role="tablist"><button id="vList" class="on" onclick="setView('list')">Lista</button><button id="vMap" onclick="setView('map')">Mapa</button></div>
+    <label class="pill"><span class="i" data-i="pin"></span><select id="fBairro"><option value="">Fortaleza, CE</option></select></label>
+    <label class="pill"><span class="i" data-i="building"></span><select id="fTipo"><option value="">Tipo de imóvel</option></select></label>
+    <label class="pill"><span class="i" data-i="tag"></span><select id="fPreco"><option value="">Preço</option><option value="1000">Até R$ 1.000</option><option value="1500">Até R$ 1.500</option><option value="2000">Até R$ 2.000</option><option value="2500">Até R$ 2.500</option><option value="3000">Até R$ 3.000</option><option value="4000">Até R$ 4.000</option><option value="6000">Até R$ 6.000</option><option value="999999">Acima de R$ 6.000</option></select></label>
+    <label class="pill"><span class="i" data-i="bed"></span><select id="fQuartos"><option value="">Quartos</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+    <button class="pill" id="moreBtn" type="button" aria-expanded="false" onclick="toggleMore()"><span class="i" data-i="filter"></span><span style="padding:.55rem .2rem">Mais filtros</span></button>
+    <button class="btn btn-ghost btn-sm" type="button" onclick="clearFilters()">Limpar</button>
+  </div>
+  <div class="more" id="more" hidden>
+    <div class="wrap">
+      <label class="pill"><span class="i" data-i="car"></span><select id="fVagas"><option value="">Vagas</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option></select></label>
+      <label class="pill"><span class="i" data-i="area"></span><input id="fArea" type="number" min="0" step="10" placeholder="Área mínima (m²)"></label>
+      <label class="check"><input type="checkbox" id="fMob"> Mobiliado</label>
+      <label class="check"><input type="checkbox" id="fPets"> Aceita pets</label>
+      <label class="check"><input type="checkbox" id="fFav"> Só favoritos</label>
+    </div>
+  </div>
+</div>
+
+<div class="layout" id="layout" data-view="list">
+  <section class="results" aria-live="polite">
+    <div class="results-head">
+      <h1 id="count">Carregando imóveis…</h1>
+      <label class="small muted">Ordenar <select id="sort"><option value="rel">Relevância</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option><option value="area">Maior área</option><option value="novo">Mais recentes</option></select></label>
+    </div>
+    <div class="chips-active" id="active"></div>
+    <div id="list" style="display:flex;flex-direction:column;gap:.9rem"></div>
+  </section>
+  <aside class="mapcol">
+    <div class="map" id="map" role="region" aria-label="Mapa com os imóveis encontrados"></div>
+    <button class="btn btn-light btn-sm area-btn" id="areaBtn" type="button" hidden><span class="i" data-i="target"></span>Buscar nesta área</button>
+  </aside>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="assets/vendor/leaflet.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/map.js"></script>
+<script>
+const M = MORA;
+document.querySelectorAll('.i[data-i]').forEach(s => s.innerHTML = M.icon[s.dataset.i]);
+const $ = (id) => document.getElementById(id);
+const fill = (sel, items) => items.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; sel.appendChild(o); });
+fill($('fBairro'), Object.keys(M.BAIRROS)); fill($('fTipo'), M.TIPOS);
+
+// parâmetros vindos da página inicial
+const qp = new URLSearchParams(location.search);
+if(qp.get('bairro')) $('fBairro').value = qp.get('bairro');
+if(qp.get('tipo')) $('fTipo').value = qp.get('tipo');
+if(qp.get('preco')) $('fPreco').value = qp.get('preco');
+if(qp.get('favoritos')) { $('fFav').checked = true; }
+
+const all = M.all();
+const map = M.createMap('map', {zoom:13});
+let layer = null, bounds = null, userMoved = false;
+
+function setView(v){ $('layout').dataset.view = v; $('vList').classList.toggle('on', v==='list'); $('vMap').classList.toggle('on', v==='map'); if(v==='map') setTimeout(()=>map.invalidateSize(), 50); }
+function toggleMore(){ const m = $('more'); m.hidden = !m.hidden; $('moreBtn').setAttribute('aria-expanded', !m.hidden); $('moreBtn').classList.toggle('active', !m.hidden); }
+function clearFilters(){ ['fBairro','fTipo','fPreco','fQuartos','fVagas'].forEach(id => $(id).value=''); $('fArea').value=''; ['fMob','fPets','fFav'].forEach(id => $(id).checked=false); bounds=null; $('areaBtn').hidden = true; render(true); }
+
+function filtered(){
+  const b = $('fBairro').value, t = $('fTipo').value, p = +$('fPreco').value||0, q = +$('fQuartos').value||0, v = +$('fVagas').value||0, a = +$('fArea').value||0;
+  const mob = $('fMob').checked, pets = $('fPets').checked, fav = $('fFav').checked, favs = M.favs();
+  let list = all.filter(i => (!b || i.bairro===b) && (!t || i.tipo===t) && (!p || (p===999999 ? i.preco>6000 : i.preco<=p)) && (!q || i.quartos>=q) && (!v || i.vagas>=v) && (!a || i.area>=a) && (!mob || i.mobiliado) && (!pets || i.pets) && (!fav || favs.includes(i.id)));
+  if(bounds) list = list.filter(i => bounds.contains([i.lat,i.lng]));
+  const s = $('sort').value;
+  if(s==='menor') list.sort((x,y)=>x.preco-y.preco); else if(s==='maior') list.sort((x,y)=>y.preco-x.preco); else if(s==='area') list.sort((x,y)=>y.area-x.area); else if(s==='novo') list.sort((x,y)=>y.id-x.id); else list.sort((x,y)=>(y.destaque?1:0)-(x.destaque?1:0));
+  return list;
+}
+
+function render(fit){
+  const list = filtered();
+  $('count').textContent = list.length ? `${list.length} ${list.length===1?'imóvel':'imóveis'} para alugar` : 'Nenhum imóvel encontrado';
+  $('list').innerHTML = list.length ? list.map(i => M.cardHtml(i,{row:true})).join('') : `<div class="empty"><b>Nada por aqui ainda</b>Tente ampliar a área do mapa ou remover alguns filtros.</div>`;
+  // chips ativos
+  const chips = [];
+  if($('fBairro').value) chips.push($('fBairro').value); if($('fTipo').value) chips.push($('fTipo').value);
+  if($('fPreco').value) chips.push($('fPreco').selectedOptions[0].text); if($('fQuartos').value) chips.push($('fQuartos').value+'+ quartos');
+  if($('fVagas').value) chips.push($('fVagas').value+'+ vagas'); if($('fArea').value) chips.push('≥ '+$('fArea').value+' m²');
+  if($('fMob').checked) chips.push('Mobiliado'); if($('fPets').checked) chips.push('Aceita pets'); if($('fFav').checked) chips.push('Favoritos'); if(bounds) chips.push('Área do mapa');
+  $('active').innerHTML = chips.map(c => `<span class="chip on">${M.esc(c)}</span>`).join('');
+  // marcadores
+  if(layer) map.removeLayer(layer.group);
+  layer = M.addMarkers(map, list, (id, on) => { const c = document.querySelector(`.card[data-id="${id}"]`); if(c){ c.classList.toggle('active', on); if(on) c.scrollIntoView({block:'nearest', behavior:'smooth'}); } });
+  if(fit && list.length){ userMoved = false; const b = $('fBairro').value; const anyFilter = chips.length>0;
+    if(b && M.BAIRROS[b] && !bounds) map.flyTo([M.BAIRROS[b].lat, M.BAIRROS[b].lng], 15);
+    else if(anyFilter) map.fitBounds(layer.group.getBounds().pad(0.12), {maxZoom:15});
+    else map.setView(M.FORTALEZA, 13); }
+  // hover lista → pino
+  document.querySelectorAll('#list .card').forEach(c => {
+    c.addEventListener('mouseenter', () => { const mk = layer.markers[c.dataset.id]; if(mk){ mk.setIcon(M.priceIcon(M.byId(c.dataset.id), true)); mk.setZIndexOffset(1000);} });
+    c.addEventListener('mouseleave', () => { const mk = layer.markers[c.dataset.id]; if(mk){ mk.setIcon(M.priceIcon(M.byId(c.dataset.id), false)); mk.setZIndexOffset(0);} });
+  });
+}
+
+['fBairro','fTipo','fPreco','fQuartos','fVagas','fArea','fMob','fPets','fFav','sort'].forEach(id => $(id).addEventListener('change', e => { e.target.closest('.pill')?.classList.toggle('active', !!e.target.value); if(id!=='sort'){ bounds=null; $('areaBtn').hidden = true; } render(id!=='sort'); }));
+map.on('dragend zoomend', () => { if(layer && userMoved !== false) $('areaBtn').hidden = false; userMoved = true; });
+map.on('dragstart', () => { userMoved = true; });
+$('areaBtn').addEventListener('click', () => { bounds = map.getBounds(); $('areaBtn').hidden = true; render(false); });
+render(true);
+</script>
+</body>
+</html>

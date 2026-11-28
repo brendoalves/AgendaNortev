@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>Anuncie seu imóvel para alugar — mora.</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+.hero-a .wrap{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;padding-block:3.5rem}
+.hero-a .photo{border-radius:var(--radius);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--shadow-lg)}
+.hero-a img{width:100%;height:100%;object-fit:cover}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+.calc .out{background:var(--navy);color:#fff;border-radius:var(--radius);padding:1.6rem}
+.calc .out b{font-family:var(--font-head);font-size:2.4rem;letter-spacing:-.03em;color:#3dbb73;display:block}
+.compare{width:100%;border-collapse:collapse}
+.compare th,.compare td{padding:.8rem;border-bottom:1px solid var(--line);text-align:left;font-size:.92rem}
+.compare th:not(:first-child),.compare td:not(:first-child){text-align:center}
+.compare thead th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+.compare .yes{color:var(--green);font-weight:800}.compare .no{color:var(--muted-2)}
+@media (max-width:900px){.hero-a .wrap,.calc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header id="header"></header>
+<section class="hero hero-a"><div class="wrap">
+  <div><div class="eyebrow">Para proprietários</div><h1>Alugue seu imóvel sem dor de cabeça.</h1><p class="lead" style="margin-top:1rem">Anuncie grátis, receba propostas de interessados verificados e deixe contrato, vistoria e cobrança com a gente.</p>
+    <div style="display:flex;gap:1rem;margin-top:1.6rem;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="portal.html#cadastrar">Anunciar meu imóvel</a><a class="btn btn-outline btn-lg" href="#planos">Ver planos</a></div>
+    <p class="small muted" style="margin-top:1rem">Sem exclusividade. Sem taxa de cadastro. Cancele quando quiser.</p></div>
+  <div class="photo"><img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1000&q=75" data-fb="assets/img/chaves.jpg" onerror="if(this.src!==this.dataset.fb){this.src=this.dataset.fb}else{this.onerror=null}" alt="Chaves de um imóvel"></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Como funciona</div><h2>Do cadastro ao primeiro aluguel em quatro passos</h2></div></div>
+  <div class="grid-4">
+    <div class="feature"><span class="ico" data-i="plus"></span><h3>1. Cadastre</h3><p>Informações, fotos e valores em cerca de 10 minutos pelo portal. Sugerimos o preço com base nos anúncios da região.</p></div>
+    <div class="feature"><span class="ico" data-i="photo"></span><h3>2. Publique</h3><p>Revisamos o anúncio em até 24 horas úteis e o divulgamos no site, no mapa e nos principais portais parceiros.</p></div>
+    <div class="feature"><span class="ico" data-i="cal"></span><h3>3. Receba visitas e propostas</h3><p>Interessados agendam pelo site. Um corretor parceiro acompanha as visitas e você aprova as propostas pelo portal.</p></div>
+    <div class="feature"><span class="ico" data-i="doc"></span><h3>4. Assine e receba</h3><p>Análise de crédito, garantia, contrato digital e vistoria. O aluguel cai na sua conta todo dia 5, com ou sem atraso do inquilino.</p></div>
+  </div>
+</div></section>
+
+<section class="section band-green"><div class="wrap calc">
+  <div><div class="eyebrow">Simule</div><h2>Quanto vale o seu aluguel?</h2><p class="lead" style="margin:.6rem 0 1.2rem">Estimativa com base nos imóveis anunciados na mora. Para um valor preciso, nossa equipe faz avaliação gratuita.</p>
+    <div class="form-row"><div class="field-group"><label for="sBairro">Bairro</label><select id="sBairro"></select></div><div class="field-group"><label for="sTipo">Tipo</label><select id="sTipo"></select></div><div class="field-group"><label for="sArea">Área (m²)</label><input id="sArea" type="number" value="70" min="15"></div></div></div>
+  <div class="out"><span class="small" style="opacity:.7">Faixa estimada de aluguel</span><b id="sOut" class="tnum">—</b><span id="sRef" class="small" style="opacity:.8"></span><div style="margin-top:1.2rem"><a class="btn btn-primary" href="portal.html#cadastrar">Anunciar com esse valor</a></div></div>
+</div></section>
+
+<section class="section" id="planos"><div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Planos</div><h2>Escolha quanto quer delegar</h2></div></div>
+  <div class="table-wrap"><table class="compare">
+    <thead><tr><th></th><th>Anúncio grátis<br><span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">R$ 0</span></th><th>Locação assistida<br><span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">1 aluguel na assinatura</span></th><th>Administração completa<br><span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">8% ao mês</span></th></tr></thead>
+    <tbody>
+      <tr><td>Anúncio no site, mapa e portais parceiros</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Agendamento de visitas pelo portal</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Corretor acompanha as visitas</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Fotos profissionais e tour virtual</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Análise de crédito e contrato digital</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Vistoria de entrada e saída</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Cobrança e repasse garantido no dia 5</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+      <tr><td>Manutenções e atendimento ao inquilino</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+      <tr><td>Assessoria jurídica e cobrança de inadimplência</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+    </tbody></table></div>
+  <div style="display:flex;gap:1rem;margin-top:1.6rem;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="portal.html#cadastrar">Começar grátis</a><a class="btn btn-outline btn-lg" href="contato.html">Falar com um consultor</a></div>
+</div></section>
+<footer id="footer"></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+const M = MORA; document.querySelectorAll('.ico[data-i]').forEach(s => s.innerHTML = M.icon[s.dataset.i]);
+const sb = document.getElementById('sBairro'), st = document.getElementById('sTipo'), sa = document.getElementById('sArea');
+Object.keys(M.BAIRROS).forEach(b=>sb.add(new Option(b,b))); M.TIPOS.forEach(t=>st.add(new Option(t,t)));
+function sim(){ const same = M.IMOVEIS.filter(i=>i.bairro===sb.value && i.tipo===st.value); const ref = same.length?same:M.IMOVEIS.filter(i=>i.bairro===sb.value); const m2 = ref.length ? ref.reduce((s,i)=>s+i.preco/i.area,0)/ref.length : 30; const v = m2*(+sa.value||0); document.getElementById('sOut').textContent = `${M.brl(Math.round(v*0.92/50)*50)} a ${M.brl(Math.round(v*1.08/50)*50)}`; document.getElementById('sRef').textContent = `Média de ${M.brl(m2.toFixed(0))}/m² em ${sb.value}, com base em ${ref.length} ${ref.length===1?'anúncio':'anúncios'}.`; }
+[sb,st,sa].forEach(el=>el.addEventListener('input', sim)); sim();
+</script>
+</body>
+</html>

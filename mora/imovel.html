@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>Imóvel para alugar — mora.</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+.crumbs{font-size:.85rem;color:var(--muted);display:flex;gap:.4rem;align-items:center;padding-block:1.2rem .4rem;flex-wrap:wrap}
+.crumbs a:hover{color:var(--green)}
+.gallery{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:260px 260px;gap:.6rem;border-radius:var(--radius);overflow:hidden;position:relative}
+.gallery img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.gallery .main{grid-row:1/3}
+.gallery .fav{top:1rem;right:1rem;width:42px;height:42px}
+.gallery .count{position:absolute;right:1rem;bottom:1rem;background:rgba(15,27,45,.8);color:#fff;font-size:.78rem;font-weight:700;padding:.35rem .7rem;border-radius:999px}
+.detail{display:grid;grid-template-columns:1fr 380px;gap:2.5rem;margin-top:2rem;align-items:start}
+.detail .main-col{display:flex;flex-direction:column;gap:2rem;min-width:0}
+.title-row h1{font-size:clamp(1.5rem,3vw,2.2rem)}
+.title-row .where{color:var(--muted);display:flex;gap:.35rem;align-items:center;margin-top:.4rem}
+.title-row .where svg{width:16px;height:16px;color:var(--green)}
+.keyfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.8rem}
+.keyfacts div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.9rem;display:flex;flex-direction:column;gap:.2rem}
+.keyfacts svg{width:20px;height:20px;color:var(--green)}
+.keyfacts b{font-family:var(--font-head);font-size:1.05rem}
+.keyfacts span{font-size:.78rem;color:var(--muted)}
+.amen{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.5rem .8rem;margin:0;padding:0;list-style:none}
+.amen li{display:flex;gap:.5rem;align-items:center;font-size:.92rem}
+.amen li svg{width:16px;height:16px;color:var(--green);flex:none}
+.side{position:sticky;top:calc(var(--header-h) + 1rem);display:flex;flex-direction:column;gap:1rem}
+.pricebox{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.4rem}
+.pricebox .big{font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--green);letter-spacing:-.03em}
+.pricebox .big small{font-size:.9rem;color:var(--muted);font-weight:600}
+.pricebox dl{display:grid;grid-template-columns:1fr auto;gap:.35rem 1rem;margin:1rem 0;font-size:.9rem}
+.pricebox dt{color:var(--muted)}.pricebox dd{margin:0;text-align:right;font-weight:600}
+.pricebox dl .total{border-top:1px solid var(--line);padding-top:.5rem;font-weight:800}
+.pricebox .btns{display:grid;gap:.6rem}
+.broker{display:flex;gap:.8rem;align-items:center;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem 1.2rem}
+.broker .avatar{width:46px;height:46px;border-radius:50%;background:var(--green-100);color:var(--green-700);display:grid;place-items:center;font-weight:800;font-family:var(--font-head)}
+.broker b{display:block}.broker span{font-size:.8rem;color:var(--muted)}
+.tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line);margin-bottom:1rem}
+.tabs button{border:0;background:none;padding:.7rem .9rem;font-weight:700;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--green);border-bottom-color:var(--green)}
+.slots{display:flex;gap:.5rem;flex-wrap:wrap}
+.slot{border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem;font-size:.85rem;font-weight:600;background:var(--surface)}
+.slot.on{background:var(--green);color:#fff;border-color:var(--green)}
+.lightbox{position:fixed;inset:0;background:rgba(5,10,20,.92);display:grid;place-items:center;z-index:1000;padding:1rem}
+.lightbox img{max-width:100%;max-height:90vh;border-radius:var(--radius);object-fit:contain}
+.lightbox button{position:absolute;top:1rem;right:1rem;background:#fff;border:0;border-radius:50%;width:42px;height:42px;display:grid;place-items:center}
+.lightbox button svg{width:20px;height:20px}
+.map{height:320px}
+@media (max-width:900px){.detail{grid-template-columns:1fr}.side{position:static}.gallery{grid-template-columns:1fr;grid-template-rows:240px}.gallery .thumb{display:none}}
+</style>
+</head>
+<body>
+<header id="header"></header>
+<main class="wrap" id="main"><p class="muted" style="padding:3rem 0">Carregando…</p></main>
+<footer id="footer"></footer>
+
+<script src="assets/vendor/leaflet.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/map.js"></script>
+<script>
+const M = MORA;
+const im = M.byId(M.param('id') || 1);
+const main = document.getElementById('main');
+if(!im){
+  main.innerHTML = `<div class="page-head"><h1>Imóvel não encontrado</h1><p class="lead">Ele pode ter sido alugado ou removido. <a href="imoveis.html" style="color:var(--green);font-weight:700">Ver imóveis disponíveis</a></p></div>`;
+} else {
+  document.title = `${im.titulo} — mora.`;
+  const cidade = (M.BAIRROS[im.bairro]||{}).cidade || im.cidade || 'Fortaleza';
+  const total = im.preco + (im.condominio||0) + (im.iptu||0);
+  const fotos = im.fotos || [];
+  const similares = M.all().filter(x => x.id!==im.id && (x.bairro===im.bairro || x.tipo===im.tipo)).slice(0,3);
+  main.innerHTML = `
+  <nav class="crumbs" aria-label="Você está aqui"><a href="index.html">Início</a> › <a href="imoveis.html">Alugar</a> › <a href="imoveis.html?bairro=${encodeURIComponent(im.bairro)}">${M.esc(im.bairro)}</a> › <span>${M.esc(im.tipo)}</span></nav>
+  <div class="gallery">
+    <a class="main" href="#" onclick="openLb(0);return false">${M.imgTag(im,0)}</a>
+    <a class="thumb" href="#" onclick="openLb(1);return false">${M.imgTag(im,1)}</a>
+    <a class="thumb" href="#" onclick="openLb(2);return false">${M.imgTag(im,fotos.length>2?2:0)}</a>
+    <button class="fav ${M.isFav(im.id)?'on':''}" data-id="${im.id}" aria-label="Favoritar" onclick="MORA.toggleFav(${JSON.stringify(im.id)})">${M.icon.heart}</button>
+    <span class="count">${M.icon.photo ? '' : ''}${fotos.length} fotos</span>
+  </div>
+  <div class="detail">
+    <div class="main-col">
+      <div class="title-row">
+        <div class="eyebrow">${M.esc(im.tipo)} · ${im.mobiliado?'Mobiliado':'Sem mobília'}${im.pets?' · Aceita pets':''}</div>
+        <h1>${M.esc(im.titulo)}</h1>
+        <div class="where">${M.icon.pin}${M.esc(im.endereco)} · ${M.esc(im.bairro)}, ${M.esc(cidade)} — CE</div>
+      </div>
+      <div class="keyfacts">
+        <div>${M.icon.area}<b>${im.area} m²</b><span>área útil</span></div>
+        <div>${M.icon.bed}<b>${im.quartos}</b><span>${im.quartos===1?'quarto':'quartos'}</span></div>
+        <div>${M.icon.bath}<b>${im.banheiros}</b><span>${im.banheiros===1?'banheiro':'banheiros'}</span></div>
+        <div>${M.icon.car}<b>${im.vagas}</b><span>${im.vagas===1?'vaga':'vagas'}</span></div>
+      </div>
+      <section><h3 style="margin-bottom:.6rem">Sobre o imóvel</h3><p class="muted" style="max-width:70ch;font-size:1rem">${M.esc(im.desc)}</p></section>
+      <section><h3 style="margin-bottom:.8rem">Comodidades</h3><ul class="amen">${(im.comodidades||[]).map(c=>`<li>${M.icon.check}${M.esc(c)}</li>`).join('')}</ul></section>
+      <section><h3 style="margin-bottom:.8rem">Localização</h3><div class="map" id="map"></div><p class="small muted" style="margin-top:.5rem">A localização exata é informada após o agendamento da visita.</p></section>
+      <section id="agendar">
+        <div class="panel">
+          <div class="tabs"><button class="on" onclick="tab('visita',this)">Agendar visita</button><button onclick="tab('proposta',this)">Fazer proposta</button><button onclick="tab('msg',this)">Enviar mensagem</button></div>
+          <form class="form" id="fVisita" onsubmit="return agendar(event)">
+            <div class="form-row"><div class="field-group"><label for="vData">Data</label><input id="vData" type="date" required></div><div class="field-group"><label>Horário</label><div class="slots" id="slots"></div></div></div>
+            <div class="form-row"><div class="field-group"><label for="vNome">Seu nome</label><input id="vNome" required placeholder="Nome completo"></div><div class="field-group"><label for="vTel">WhatsApp</label><input id="vTel" required placeholder="(85) 9 9999-9999" inputmode="tel"></div></div>
+            <button class="btn btn-primary" type="submit">Confirmar agendamento</button>
+          </form>
+          <form class="form" id="fProposta" hidden onsubmit="return propor(event)">
+            <div class="notice info">O proprietário pede ${M.brl(im.preco)}/mês. Propostas abaixo de 85% do valor costumam ser recusadas.</div>
+            <div class="form-row"><div class="field-group"><label for="pValor">Sua proposta (R$/mês)</label><input id="pValor" type="number" min="100" step="50" value="${im.preco}" required></div><div class="field-group"><label for="pInicio">Início desejado</label><input id="pInicio" type="date" required></div><div class="field-group"><label for="pPrazo">Prazo</label><select id="pPrazo"><option>12 meses</option><option selected>30 meses</option><option>36 meses</option></select></div></div>
+            <div class="field-group"><label for="pNome">Seu nome</label><input id="pNome" required placeholder="Nome completo"></div>
+            <div class="field-group"><label for="pObs">Observações <span class="opt">(opcional)</span></label><textarea id="pObs" placeholder="Ex.: tenho um cachorro de pequeno porte, renda comprovada de..."></textarea></div>
+            <button class="btn btn-primary" type="submit">Enviar proposta</button>
+          </form>
+          <form class="form" id="fMsg" hidden onsubmit="return mensagem(event)">
+            <div class="field-group"><label for="mNome">Seu nome</label><input id="mNome" required></div>
+            <div class="field-group"><label for="mTexto">Mensagem</label><textarea id="mTexto" required>Olá! Tenho interesse no imóvel ${M.esc(im.titulo)} e gostaria de mais informações.</textarea></div>
+            <button class="btn btn-primary" type="submit">Enviar mensagem</button>
+          </form>
+        </div>
+      </section>
+    </div>
+    <aside class="side">
+      <div class="pricebox">
+        <div class="big">${M.brl(im.preco)}<small>/mês</small></div>
+        <dl class="tnum"><dt>Aluguel</dt><dd>${M.brl(im.preco)}</dd><dt>Condomínio</dt><dd>${im.condominio?M.brl(im.condominio):'Não há'}</dd><dt>IPTU (mensal)</dt><dd>${im.iptu?M.brl(im.iptu):'Isento'}</dd><dt class="total">Total mensal</dt><dd class="total">${M.brl(total)}</dd></dl>
+        <div class="btns"><a class="btn btn-primary btn-block" href="#agendar">Agendar visita</a><a class="btn btn-outline btn-block" href="#agendar" onclick="setTimeout(()=>document.querySelectorAll('.tabs button')[1].click(),50)">Fazer proposta</a></div>
+        <p class="small muted" style="margin-top:.9rem">Sem fiador: aceitamos seguro-fiança, caução de 3 meses ou título de capitalização. Cód. do imóvel: MR-${String(im.id).padStart(4,'0')}</p>
+      </div>
+      <div class="broker"><span class="avatar">${M.esc(im.corretor?im.corretor.foto||M.initials(im.corretor.nome):'MR')}</span><div><b>${M.esc(im.corretor?im.corretor.nome:'Equipe mora.')}</b><span>${M.esc(im.corretor?im.corretor.creci:'CRECI-CE J-4.512')} · corretor responsável</span></div></div>
+    </aside>
+  </div>
+  <section class="section" style="padding-bottom:0"><div class="section-head"><div><div class="eyebrow">Você também pode gostar</div><h2>Imóveis parecidos</h2></div></div><div class="grid-3">${similares.map(s=>M.cardHtml(s)).join('')}</div></section>`;
+
+  // mapa
+  const map = M.createMap('map', {center:[im.lat, im.lng], zoom:15, scroll:false});
+  L.circle([im.lat, im.lng], {radius:250, color:'#0f7a3d', fillColor:'#0f7a3d', fillOpacity:.15, weight:2}).addTo(map);
+  L.marker([im.lat, im.lng], {icon:M.priceIcon(im)}).addTo(map);
+
+  // horários
+  const slots = ['09:00','10:30','12:00','14:00','15:30','17:00'];
+  const sl = document.getElementById('slots');
+  sl.innerHTML = slots.map((s,i)=>`<button type="button" class="slot ${i===1?'on':''}" onclick="pick(this)">${s}</button>`).join('');
+  const d = new Date(); d.setDate(d.getDate()+1); document.getElementById('vData').value = d.toISOString().slice(0,10); document.getElementById('vData').min = new Date().toISOString().slice(0,10);
+  document.getElementById('pInicio').value = new Date(d.getTime()+14*864e5).toISOString().slice(0,10);
+  const u = M.user(); if(u){ ['vNome','pNome','mNome'].forEach(id=>document.getElementById(id).value=u.nome); if(u.telefone) document.getElementById('vTel').value = u.telefone; }
+}
+function pick(b){ document.querySelectorAll('.slot').forEach(s=>s.classList.remove('on')); b.classList.add('on'); }
+function tab(k, btn){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); document.getElementById('fVisita').hidden = k!=='visita'; document.getElementById('fProposta').hidden = k!=='proposta'; document.getElementById('fMsg').hidden = k!=='msg'; }
+function agendar(e){ e.preventDefault(); const v = M.store.get('visitas',[]); v.unshift({id:Date.now(), imovel:im.id, titulo:im.titulo, data:document.getElementById('vData').value, hora:document.querySelector('.slot.on').textContent, nome:document.getElementById('vNome').value, tel:document.getElementById('vTel').value, status:'pendente'}); M.store.set('visitas', v); M.toast('Visita solicitada. Você receberá a confirmação no WhatsApp.'); e.target.reset(); return false; }
+function propor(e){ e.preventDefault(); const p = M.store.get('propostas',[]); p.unshift({id:Date.now(), imovel:im.id, titulo:im.titulo, valor:+document.getElementById('pValor').value, inicio:document.getElementById('pInicio').value, prazo:document.getElementById('pPrazo').value, nome:document.getElementById('pNome').value, obs:document.getElementById('pObs').value, status:'em análise', data:new Date().toISOString().slice(0,10)}); M.store.set('propostas', p); M.toast('Proposta enviada ao proprietário.'); return false; }
+function mensagem(e){ e.preventDefault(); const m = M.store.get('mensagens',[]); m.unshift({id:Date.now(), imovel:im.id, titulo:im.titulo, de:document.getElementById('mNome').value, texto:document.getElementById('mTexto').value, quando:new Date().toISOString(), lida:false}); M.store.set('mensagens', m); M.toast('Mensagem enviada. O corretor responde em até 2 horas úteis.'); return false; }
+function openLb(i){ const f = im.fotos[i] || im.fotos[0]; const src = Array.isArray(f)?f[0]:f, fb = Array.isArray(f)?f[1]:src; const lb = document.createElement('div'); lb.className='lightbox'; lb.innerHTML = `<img src="${M.esc(src)}" data-fb="${M.esc(fb)}" onerror="if(this.src!==this.dataset.fb){this.src=this.dataset.fb}else{this.onerror=null}" alt=""><button aria-label="Fechar">${M.icon.x}</button>`; lb.addEventListener('click', ()=>lb.remove()); document.body.appendChild(lb); }
+</script>
+</body>
+</html>
