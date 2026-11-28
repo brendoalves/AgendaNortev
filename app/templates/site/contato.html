@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% block titulo %}Contato — {{ marca }}{% endblock %}
+{% block estilos %}<style>
+.contato{display:grid;grid-template-columns:1fr 380px;gap:2.5rem;align-items:start;padding-block:2rem 3rem}
+.canal{background:var(--superficie);border-radius:var(--raio-card);box-shadow:var(--sombra);padding:1.1rem 1.2rem;display:flex;gap:.9rem;align-items:flex-start;border:1px solid var(--linha-suave)}
+.canal svg{width:22px;height:22px;color:var(--azul-marca);flex:none;margin-top:.1rem}
+.canal b{display:block}.canal span{font-size:.88rem;color:var(--texto-suave)}.canal .val{font-weight:700;color:var(--texto);user-select:all}
+.mapa{height:260px;margin-top:.6rem;border-radius:var(--raio-card)}
+.vaga{background:var(--superficie);border-radius:var(--raio-botao);border:1px solid var(--linha);padding:1rem 1.2rem;display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}
+.vaga span{font-size:.85rem;color:var(--texto-suave);display:block}
+@media (max-width:900px){.contato{grid-template-columns:1fr}}
+</style>{% endblock %}
+{% block conteudo %}
+<section class="cabeca-pagina cabeca-pagina--escura"><div class="container"><div class="rotulo">Contato</div><h1>Fale com a {{ marca }}</h1><p class="lead">Atendimento de segunda a sexta, das 8h às 19h, e sábados das 8h às 13h. Respondemos em até 2 horas úteis.</p></div>{% include 'componentes/onda.html' %}</section>
+<div class="container contato">
+  <div class="painel">
+    {% if enviado %}
+    <div style="text-align:center;padding:2rem 0;display:grid;gap:.8rem;justify-items:center"><span class="avatar" style="width:64px;height:64px;background:var(--agua-suave);color:var(--ok)">{{ ic('check') }}</span><h3>Mensagem recebida</h3><p class="lead">Obrigado, {{ enviado.nome.split()[0] }}. Respondemos em até 2 horas úteis no contato informado.</p><a class="botao botao--contorno" href="{{ url_for('site.inicio') }}">Voltar ao início</a></div>
+    {% else %}
+    <h3>Envie uma mensagem</h3>
+    <form class="form" method="post" action="{{ url_for('site.contato') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <div class="form-linha"><div class="campo-grupo"><label for="nome">Nome</label><input id="nome" name="nome" required value="{{ usuario.nome if usuario else '' }}"></div><div class="campo-grupo"><label for="email">E-mail</label><input id="email" name="email" type="email" required value="{{ usuario.email if usuario else '' }}"></div></div>
+      <div class="form-linha"><div class="campo-grupo"><label for="telefone">WhatsApp <span class="opc">(opcional)</span></label><input id="telefone" name="telefone" inputmode="tel" value="{{ usuario.telefone if usuario and usuario.telefone else '' }}"></div><div class="campo-grupo"><label for="assunto">Assunto</label><select id="assunto" name="assunto"><option>Quero alugar um imóvel</option><option>Quero anunciar meu imóvel</option><option>Já sou inquilino</option><option>Já sou proprietário</option><option>Parceria de corretores</option><option>Imprensa</option><option>Outro</option></select></div></div>
+      <div class="campo-grupo"><label for="mensagem">Mensagem</label><textarea id="mensagem" name="mensagem" required placeholder="Como podemos ajudar?"></textarea></div>
+      <label class="check"><input type="checkbox" name="lgpd" required> Autorizo o uso dos meus dados para responder a esta solicitação, conforme a política de privacidade.</label>
+      <div><button class="botao botao--principal botao--grande" type="submit">Enviar mensagem</button></div>
+    </form>
+    {% endif %}
+  </div>
+  <aside style="display:grid;gap:.9rem">
+    <div class="canal">{{ ic('whatsapp') }}<div><b>WhatsApp</b><span class="val">+{{ whatsapp }}</span><span>Atendimento e agendamento de visitas</span></div></div>
+    <div class="canal">{{ ic('email') }}<div><b>E-mail</b><span class="val">{{ email_contato }}</span><span>Respondemos em até 2 horas úteis</span></div></div>
+    <div class="canal">{{ ic('pino') }}<div style="min-width:0;flex:1"><b>Escritório</b><span class="val">{{ endereco_empresa }}</span><div class="mapa" id="mapa"></div></div></div>
+  </aside>
+</div>
+<section class="secao secao--papel" id="trabalhe"><div class="container">
+  <div class="secao-cabeca"><div><div class="rotulo">Trabalhe conosco</div><h2>Vagas abertas</h2><p class="lead">Escritório na Aldeota, modelo híbrido. Envie seu currículo para {{ email_contato }} com o nome da vaga no assunto.</p></div></div>
+  <div style="display:grid;gap:.7rem">
+    <div class="vaga"><div><b>Analista de atendimento</b><span>Presencial · {{ cidade_base }} · CLT</span></div><span class="badge badge--ok">2 vagas</span></div>
+    <div class="vaga"><div><b>Vistoriador(a) de imóveis</b><span>Externo · {{ cidade_base }} e região · PJ</span></div><span class="badge badge--ok">3 vagas</span></div>
+    <div class="vaga"><div><b>Corretor(a) parceiro(a)</b><span>Autônomo · todos os bairros · comissão</span></div><a class="badge badge--info" href="{{ url_for('site.corretor') }}">Cadastre-se</a></div>
+  </div>
+</div></section>
+{% endblock %}
+{% block scripts %}<script>const m = SITE.criarMapa('mapa', {centro:[-3.7355,-38.4995], zoom:16, scroll:false}); L.marker([-3.7355,-38.4995], {icon:L.divIcon({className:'', html:'<div class="pino pino--agua">{{ marca }}</div>', iconSize:[0,0], iconAnchor:[0,8]})}).addTo(m);</script>{% endblock %}

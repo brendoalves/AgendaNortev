@@ -1,0 +1,122 @@
+{% extends 'portal/base_portal.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% block titulo_portal %}{{ 'Editar imóvel' if im else 'Cadastrar imóvel' }}{% endblock %}
+{% block estilos_portal %}<style>
+.assistente{display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start}
+.etapas{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--texto-suave);margin-bottom:1.4rem}
+.etapas .e{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;cursor:pointer;background:none;border:0;padding:0;color:var(--texto-suave)}
+.etapas .e i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.75rem;font-weight:800;background:var(--linha-suave);color:var(--texto-suave)}
+.etapas .e.ligada i{background:var(--degrade-botao);color:#fff}.etapas .e.ligada{color:var(--texto)}
+.etapas .e.feita i{background:var(--agua-suave);color:#0b5a52}
+.etapas .seta{opacity:.4}
+.etapa{display:none}.etapa.ligada{display:grid;gap:1rem}
+.solta{border:2px dashed var(--linha);border-radius:var(--raio-card);padding:2rem 1rem;text-align:center;color:var(--texto-suave);cursor:pointer;background:var(--superficie);transition:all var(--transicao)}
+.solta.sobre,.solta:hover{border-color:var(--azul-marca);background:var(--marca-suave)}
+.solta svg{width:36px;height:36px;color:var(--azul-marca);margin:0 auto .5rem;display:block}
+.solta b{display:block;color:var(--texto)}
+.miniaturas{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem}
+.miniaturas div{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--papel)}
+.miniaturas img{width:100%;height:100%;object-fit:cover}
+.miniaturas .capa{position:absolute;left:4px;bottom:4px;background:var(--azul-marca);color:#fff;font-size:.65rem;font-weight:800;padding:.15rem .45rem;border-radius:var(--raio-pilula)}
+.miniaturas form{position:absolute;top:4px;right:4px}
+.miniaturas form button{width:24px;height:24px;border-radius:50%;border:0;background:rgba(11,35,80,.8);color:#fff;display:grid;place-items:center;font-size:.7rem}
+.nav-etapas{display:flex;justify-content:space-between;gap:1rem;margin-top:.5rem;flex-wrap:wrap}
+.previa{position:sticky;top:calc(var(--altura-cabecalho) + 1rem)}
+.previa .painel{padding:1.2rem}
+.previa .cabeca{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;font-size:.85rem;font-weight:700}
+.previa .cartao:hover{transform:none}
+.minimapa{height:220px;border-radius:var(--raio-botao);overflow:hidden;border:1px solid var(--linha)}
+.resumo{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.2rem;font-size:.9rem}
+.resumo dt{color:var(--texto-suave)}.resumo dd{margin:0;font-weight:600}
+@media (max-width:980px){.assistente{grid-template-columns:1fr}.previa{position:static}}
+</style>{% endblock %}
+{% block portal %}
+{% macro v(campo, padrao='') -%}{{ dados.get(campo) if dados else (im[campo] if im and im[campo] is not none else padrao) }}{%- endmacro %}
+{% set comod_sel = (dados.getlist('comodidades') if dados else (im.comodidades if im else [])) %}
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for tipo, m in msgs if tipo == 'erro' %}<div class="aviso aviso--erro" style="margin-bottom:.8rem">{{ m }}</div>{% endfor %}{% endwith %}
+<form method="post" enctype="multipart/form-data" id="formImovel" class="assistente" action="{{ url_for('portal.imovel_form', imovel_id=im.id) if im else url_for('portal.imovel_form') }}">
+  <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="acao" id="acao" value="rascunho">
+  <input type="hidden" name="lat" id="lat" value="{{ v('lat') }}"><input type="hidden" name="lng" id="lng" value="{{ v('lng') }}">
+  <div class="painel">
+    <h3 style="margin-bottom:.4rem">{{ 'Editar imóvel ' ~ im.codigo if im else 'Cadastre seu imóvel' }}</h3>
+    <div class="etapas" id="etapas"><button type="button" class="e ligada" data-e="1"><i>1</i>Informações</button><span class="seta">›</span><button type="button" class="e" data-e="2"><i>2</i>Fotos</button><span class="seta">›</span><button type="button" class="e" data-e="3"><i>3</i>Valores</button><span class="seta">›</span><button type="button" class="e" data-e="4"><i>4</i>Publicar</button></div>
+
+    <div class="etapa ligada" data-e="1">
+      <div class="campo-grupo"><label for="titulo">Título do anúncio</label><input id="titulo" name="titulo" placeholder="Ex.: Apartamento 2 quartos na Aldeota" value="{{ v('titulo') }}" required minlength="8"></div>
+      <div class="form-linha"><div class="campo-grupo"><label for="tipo">Tipo de imóvel</label><select id="tipo" name="tipo">{% for t in TIPOS %}<option {{ 'selected' if v('tipo','Apartamento') == t }}>{{ t }}</option>{% endfor %}</select></div><div class="campo-grupo"><label for="bairro">Bairro</label><select id="bairro" name="bairro">{% for b in bairros %}<option {{ 'selected' if v('bairro','Aldeota') == b }}>{{ b }}</option>{% endfor %}</select></div></div>
+      <div class="form-linha"><div class="campo-grupo" style="grid-column:span 2"><label for="endereco">Endereço</label><input id="endereco" name="endereco" placeholder="Ex.: Rua Silva Jatahy, 123 — apto 801" value="{{ v('endereco') }}" required><span class="dica">O número e o complemento ficam ocultos no anúncio.</span></div><div class="campo-grupo"><label for="cep">CEP <span class="opc">(opcional)</span></label><input id="cep" name="cep" value="{{ v('cep') }}" inputmode="numeric"></div></div>
+      <div class="form-linha"><div class="campo-grupo"><label for="quartos">Quartos</label><select id="quartos" name="quartos">{% for n in range(0,6) %}<option {{ 'selected' if v('quartos',2)|int == n }}>{{ n }}</option>{% endfor %}</select></div><div class="campo-grupo"><label for="banheiros">Banheiros</label><select id="banheiros" name="banheiros">{% for n in range(1,6) %}<option {{ 'selected' if v('banheiros',1)|int == n }}>{{ n }}</option>{% endfor %}</select></div><div class="campo-grupo"><label for="vagas">Vagas</label><select id="vagas" name="vagas">{% for n in range(0,5) %}<option {{ 'selected' if v('vagas',1)|int == n }}>{{ n }}</option>{% endfor %}</select></div><div class="campo-grupo"><label for="area">Área (m²)</label><input id="area" name="area" type="number" min="10" value="{{ v('area',65) }}" required></div></div>
+      <div class="campo-grupo"><label>Localização no mapa <span class="opc">(arraste o marcador ou clique no mapa)</span></label><div class="minimapa" id="minimapa"></div></div>
+      <div class="campo-grupo"><label for="descricao">Descrição</label><textarea id="descricao" name="descricao" placeholder="Conte o que torna o imóvel especial: iluminação, vizinhança, reformas, o que está incluso…">{{ v('descricao') }}</textarea></div>
+      <div class="campo-grupo"><label>Comodidades</label><div class="chips">{% for c in comodidades %}<label class="chip"><input type="checkbox" name="comodidades" value="{{ c }}" {{ 'checked' if c in comod_sel }}>{{ c }}</label>{% endfor %}</div></div>
+    </div>
+
+    <div class="etapa" data-e="2">
+      {% if im and im.fotos %}<div class="miniaturas">{% for f in im.fotos %}<div><img src="{{ f.url }}" alt="">{% if loop.first %}<span class="capa">Capa</span>{% endif %}<form method="post" action="{{ url_for('portal.remover_foto', imovel_id=im.id, foto_id=f.id) }}" onsubmit="return true"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button type="submit" aria-label="Remover">✕</button></form></div>{% endfor %}</div>{% endif %}
+      <div class="solta" id="solta" tabindex="0" role="button" aria-label="Adicionar fotos">{{ ic('foto') }}<b>Adicione as fotos do imóvel</b>Arraste e solte aqui ou clique para selecionar. A primeira foto será a capa.<input type="file" id="fotos" name="fotos" accept="image/*" multiple hidden></div>
+      <div class="miniaturas" id="novas"></div>
+      <p class="dica">Dica: fotos na horizontal, com as luzes acesas e cortinas abertas, recebem até 3x mais contatos. Até 12 fotos por envio.</p>
+    </div>
+
+    <div class="etapa" data-e="3">
+      <div class="form-linha"><div class="campo-grupo"><label for="preco">Aluguel (R$/mês)</label><input id="preco" name="preco" type="number" min="100" step="10" value="{{ v('preco') }}" required></div><div class="campo-grupo"><label for="condominio">Condomínio (R$/mês)</label><input id="condominio" name="condominio" type="number" min="0" step="10" value="{{ v('condominio',0) }}"></div><div class="campo-grupo"><label for="iptu">IPTU (R$/mês)</label><input id="iptu" name="iptu" type="number" min="0" step="5" value="{{ v('iptu',0) }}"></div></div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap"><label class="check"><input type="checkbox" id="mobiliado" name="mobiliado" value="1" {{ 'checked' if (dados and dados.get('mobiliado')) or (im and im.mobiliado) }}> Mobiliado</label><label class="check"><input type="checkbox" id="pets" name="pets" value="1" {{ 'checked' if (dados and dados.get('pets')) or (im and im.aceita_pets) or not im }}> Aceita pets</label></div>
+      <div class="aviso aviso--info" id="sugestao">Calculando sugestão de preço…</div>
+    </div>
+
+    <div class="etapa" data-e="4">
+      <dl class="resumo" id="resumo"></dl>
+      <label class="check"><input type="checkbox" name="aceite" id="aceite"> Declaro que sou proprietário ou tenho autorização para anunciar este imóvel.</label>
+      <div class="aviso aviso--ok">Após publicar, o anúncio entra na busca e no mapa, e o imóvel é registrado no MultCRM. Você pode editar ou pausar quando quiser.</div>
+    </div>
+
+    <div class="nav-etapas"><button type="button" class="botao botao--contorno" id="voltar">Voltar</button><div style="display:flex;gap:.6rem"><button type="submit" class="botao botao--fantasma" onclick="acao.value='rascunho'">Salvar rascunho</button><button type="button" class="botao botao--principal" id="avancar">Salvar e continuar {{ ic('seta') }}</button></div></div>
+  </div>
+
+  <aside class="previa"><div class="painel"><div class="cabeca"><span>Prévia do anúncio</span><span class="badge badge--{{ (im.status if im else 'rascunho')|classe_status }}">{{ (im.status if im else 'rascunho')|rotulo_status }}</span></div>
+    <article class="cartao"><div class="midia"><img id="pvFoto" src="{{ im.foto_url(0) if im else url_for('static', filename='img/sala-clara.jpg') }}" alt=""></div><div class="corpo"><div class="onde">{{ ic('pino') }}<span id="pvOnde">Aldeota, Fortaleza</span></div><h3 id="pvTitulo">Título do anúncio</h3><div class="preco"><span id="pvPreco">R$ 0</span><small>/mês</small></div><div class="specs" id="pvSpecs"></div></div></article>
+  </div></aside>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+const B = {{ bairros|tojson }}; let etapa = 1;
+const $ = id => document.getElementById(id);
+function mostrar(n){ etapa = n; document.querySelectorAll('.etapa').forEach(e => e.classList.toggle('ligada', +e.dataset.e === n)); document.querySelectorAll('.etapas .e').forEach(e => { const k = +e.dataset.e; e.classList.toggle('ligada', k === n); e.classList.toggle('feita', k < n); });
+  $('voltar').style.visibility = n === 1 ? 'hidden' : 'visible'; $('avancar').innerHTML = n === 4 ? 'Publicar anúncio' : 'Salvar e continuar ›'; if(n === 1 && mapa) setTimeout(() => mapa.invalidateSize(), 60); if(n === 3) sugerir(); if(n === 4) resumo(); }
+document.querySelectorAll('.etapas .e').forEach(e => e.addEventListener('click', () => mostrar(+e.dataset.e)));
+$('voltar').addEventListener('click', () => mostrar(Math.max(1, etapa - 1)));
+$('avancar').addEventListener('click', () => {
+  if(etapa === 1){ if(!$('titulo').value || $('titulo').value.length < 8 || !$('endereco').value || !$('area').value){ SITE.toast('Preencha título (mín. 8 letras), endereço e área.', true); return; } }
+  if(etapa === 3 && !(+$('preco').value >= 100)){ SITE.toast('Informe o valor do aluguel.', true); return; }
+  if(etapa === 4){ if(!$('aceite').checked){ SITE.toast('Confirme a declaração para publicar.', true); return; } $('acao').value = 'publicar'; $('formImovel').submit(); return; }
+  mostrar(etapa + 1);
+});
+// prévia
+function previa(){ const b = $('bairro').value; $('pvOnde').textContent = `${b}, ${(B[b]||{}).cidade || 'Fortaleza'}`; $('pvTitulo').textContent = $('titulo').value || 'Título do anúncio'; $('pvPreco').textContent = SITE.brl($('preco').value);
+  const q = +$('quartos').value, vg = +$('vagas').value, a = +$('area').value; $('pvSpecs').innerHTML = (q?`<span>🛏 ${q} ${q===1?'quarto':'quartos'}</span>`:'') + (vg?`<span>🚗 ${vg} ${vg===1?'vaga':'vagas'}</span>`:'') + `<span>▢ ${a||0} m²</span>`; }
+$('formImovel').addEventListener('input', previa); previa();
+// mapa
+const b0 = $('bairro').value; const lat0 = parseFloat($('lat').value) || B[b0].lat, lng0 = parseFloat($('lng').value) || B[b0].lng; $('lat').value = lat0; $('lng').value = lng0;
+const mapa = SITE.criarMapa('minimapa', {centro:[lat0, lng0], zoom:15, scroll:false});
+const marcador = L.marker([lat0, lng0], {draggable:true, icon:L.divIcon({className:'', html:'<div class="pino pino--agua">Aqui</div>', iconSize:[0,0], iconAnchor:[0,8]})}).addTo(mapa);
+const setPos = (p) => { $('lat').value = p.lat.toFixed(6); $('lng').value = p.lng.toFixed(6); };
+marcador.on('dragend', () => setPos(marcador.getLatLng())); mapa.on('click', e => { marcador.setLatLng(e.latlng); setPos(e.latlng); });
+$('bairro').addEventListener('change', () => { const b = B[$('bairro').value]; marcador.setLatLng([b.lat, b.lng]); setPos({lat:b.lat, lng:b.lng}); mapa.flyTo([b.lat, b.lng], 15); });
+// fotos
+const solta = $('solta'), inp = $('fotos'); let arquivos = [];
+solta.addEventListener('click', () => inp.click()); solta.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') inp.click(); });
+['dragenter','dragover'].forEach(ev => solta.addEventListener(ev, e => { e.preventDefault(); solta.classList.add('sobre'); }));
+['dragleave','drop'].forEach(ev => solta.addEventListener(ev, e => { e.preventDefault(); solta.classList.remove('sobre'); }));
+solta.addEventListener('drop', e => juntar(e.dataTransfer.files)); inp.addEventListener('change', () => juntar(inp.files, true));
+function juntar(lista, doInput){ [...lista].filter(f => f.type.startsWith('image/')).forEach(f => { if(arquivos.length < 12) arquivos.push(f); }); const dt = new DataTransfer(); arquivos.forEach(f => dt.items.add(f)); inp.files = dt.files; miniaturas(); }
+function miniaturas(){ $('novas').innerHTML = ''; arquivos.forEach((f, i) => { const d = document.createElement('div'); const img = document.createElement('img'); img.src = URL.createObjectURL(f); d.appendChild(img); if(i === 0 && !{{ 'true' if im and im.fotos else 'false' }}){ const c = document.createElement('span'); c.className = 'capa'; c.textContent = 'Capa'; d.appendChild(c); $('pvFoto').src = img.src; }
+  const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '✕'; rm.style.cssText = 'position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(11,35,80,.8);color:#fff;font-size:.7rem'; rm.onclick = () => { arquivos.splice(i,1); juntar([]); }; d.appendChild(rm); $('novas').appendChild(d); }); }
+// sugestão de preço e resumo
+async function sugerir(){ try{ const r = await fetch(`/api/sugerir-preco?bairro=${encodeURIComponent($('bairro').value)}&tipo=${encodeURIComponent($('tipo').value)}&area=${$('area').value||0}`); const d = await r.json();
+  $('sugestao').textContent = d.valor ? `Imóveis parecidos em ${$('bairro').value} são anunciados em média por ${SITE.brl(d.m2)}/m². Para ${$('area').value} m², sugerimos algo perto de ${SITE.brl(d.valor)}/mês.` : 'Ainda não temos referência de preço para esta região.'; }catch(e){ $('sugestao').textContent = 'Não foi possível calcular a sugestão agora.'; } }
+function resumo(){ const total = (+$('preco').value||0)+(+$('condominio').value||0)+(+$('iptu').value||0); const com = [...document.querySelectorAll('input[name=comodidades]:checked')].map(i=>i.value);
+  $('resumo').innerHTML = [['Título',$('titulo').value||'—'],['Tipo',$('tipo').value],['Endereço',($('endereco').value||'—')+' · '+$('bairro').value],['Área',$('area').value+' m²'],['Quartos / banheiros / vagas',`${$('quartos').value} / ${$('banheiros').value} / ${$('vagas').value}`],['Fotos novas',arquivos.length+' selecionadas'],['Aluguel',SITE.brl($('preco').value)],['Total mensal estimado',SITE.brl(total)],['Comodidades',com.join(', ')||'—']].map(r=>`<dt>${SITE.esc(r[0])}</dt><dd>${SITE.esc(r[1])}</dd>`).join(''); }
+mostrar(1);
+</script>
+{% endblock %}

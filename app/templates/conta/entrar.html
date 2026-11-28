@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% block titulo %}{{ 'Criar conta' if modo == 'criar' else 'Entrar' }} — {{ marca }}{% endblock %}
+{% block estilos %}<style>
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - var(--altura-cabecalho))}
+.auth .arte{background:var(--degrade-escuro);color:#fff;padding:3rem max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth .arte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25}
+.auth .arte > *{position:relative}
+.auth .arte h2{font-size:2.2rem;max-width:16ch;color:#fff}
+.auth .arte ul{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;gap:.7rem;opacity:.9}
+.auth .arte li{display:flex;gap:.6rem;align-items:center}.auth .arte li svg{width:18px;height:18px;color:var(--agua)}
+.auth .coluna{display:grid;place-items:center;padding:2.5rem max(20px,env(safe-area-inset-right,0px))}
+.caixa{width:100%;max-width:440px;display:flex;flex-direction:column;gap:1.2rem}
+.papeis{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.papeis label{border:1px solid var(--linha);border-radius:var(--raio-botao);padding:.7rem .5rem;text-align:center;font-size:.82rem;font-weight:700;cursor:pointer;background:var(--superficie)}
+.papeis label svg{width:20px;height:20px;display:block;margin:0 auto .3rem;color:var(--azul-marca)}
+.papeis input{display:none}
+.papeis label:has(input:checked){border-color:var(--azul-marca);background:var(--marca-suave);color:var(--azul-marca)}
+.ou{display:flex;align-items:center;gap:.8rem;color:var(--texto-suave);font-size:.8rem}.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--linha)}
+@media (max-width:900px){.auth{grid-template-columns:1fr}.auth .arte{min-height:200px;padding:2rem 20px}.auth .arte ul{display:none}}
+</style>{% endblock %}
+{% block rodape %}{% endblock %}
+{% block conteudo %}
+<div class="auth">
+  <div class="arte">
+    <img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=70" data-reserva="{{ url_for('static', filename='img/cozinha.jpg') }}" onerror="if(this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="">
+    <div><div class="rotulo" style="color:var(--ciano-claro)">Portal {{ marca }}</div><h2>Tudo do seu aluguel <span class="destaque-agua">em um só lugar.</span></h2>
+      <ul><li>{{ ic('check') }}Favoritos e visitas agendadas</li><li>{{ ic('check') }}Cadastro e gestão de imóveis</li><li>{{ ic('check') }}Propostas, contratos e mensagens</li><li>{{ ic('check') }}Contatos sincronizados com o MultCRM</li></ul></div>
+    <p class="pequeno" style="opacity:.6">Ambiente de demonstração: use a conta de exemplo ou crie a sua.</p>
+  </div>
+  <div class="coluna">
+    <div class="caixa">
+      <div class="alternar" style="align-self:flex-start"><a href="{{ url_for('conta.entrar', proximo=proximo) }}" class="{{ 'ligado' if modo == 'login' }}">Entrar</a><a href="{{ url_for('conta.criar_conta', proximo=proximo) }}" class="{{ 'ligado' if modo == 'criar' }}">Criar conta</a></div>
+      <h1 style="font-size:1.8rem">{{ 'Crie sua conta gratuita' if modo == 'criar' else 'Bem-vindo de volta' }}</h1>
+      {% with msgs = get_flashed_messages(with_categories=true) %}{% for tipo, m in msgs %}<div class="aviso aviso--{{ 'erro' if tipo == 'erro' else 'ok' }}">{{ m }}</div>{% endfor %}{% endwith %}
+      <form class="form" method="post" action="{{ url_for('conta.criar_conta' if modo == 'criar' else 'conta.entrar') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="proximo" value="{{ proximo }}">
+        {% if modo == 'criar' %}
+        <div class="papeis">
+          <label><input type="radio" name="papel" value="inquilino" checked>{{ ic('busca') }}Quero alugar</label>
+          <label><input type="radio" name="papel" value="proprietario">{{ ic('casa') }}Sou proprietário</label>
+          <label><input type="radio" name="papel" value="corretor">{{ ic('pessoas') }}Sou corretor</label>
+        </div>
+        <div class="campo-grupo"><label for="nome">Nome completo</label><input id="nome" name="nome" required placeholder="Como quer ser chamado"></div>
+        <div class="campo-grupo"><label for="telefone">WhatsApp</label><input id="telefone" name="telefone" inputmode="tel" placeholder="(85) 9 9999-9999"></div>
+        {% endif %}
+        <div class="campo-grupo"><label for="email">E-mail</label><input id="email" name="email" type="email" required placeholder="voce@exemplo.com" autocomplete="email"></div>
+        <div class="campo-grupo"><label for="senha">Senha</label><input id="senha" name="senha" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="{{ 'new-password' if modo == 'criar' else 'current-password' }}">
+          {% if modo == 'login' %}<span class="dica"><a href="#" onclick="SITE.toast('Enviamos um link de redefinição para o seu e-mail.');return false" style="color:var(--azul-marca);font-weight:600">Esqueci minha senha</a></span>{% endif %}</div>
+        {% if modo == 'criar' %}<label class="check"><input type="checkbox" name="termos" required> Li e aceito os <a href="{{ url_for('site.duvidas') }}#termos" style="color:var(--azul-marca);font-weight:600">termos de uso</a> e a política de privacidade.</label>{% endif %}
+        <button class="botao botao--principal botao--grande botao--bloco" type="submit">{{ 'Criar conta' if modo == 'criar' else 'Entrar' }}</button>
+      </form>
+      <div class="ou">ou</div>
+      <form method="post" action="{{ url_for('conta.entrar_demo', proximo=proximo) }}"><button class="botao botao--contorno botao--bloco" type="submit">Entrar com a conta de demonstração</button></form>
+      <p class="pequeno suave" style="text-align:center">Demonstração: <b>mariana@mora.imb.br</b> (proprietária), <b>admin@mora.imb.br</b> (administração) e <b>pedro@exemplo.com</b> (inquilino), senha <b>123456</b>.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

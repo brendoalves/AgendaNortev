@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% block titulo %}Dúvidas frequentes — {{ marca }}{% endblock %}
+{% block estilos %}<style>
+.faq-layout{display:grid;grid-template-columns:240px 1fr;gap:2.5rem;align-items:start;padding-block:2rem 3rem}
+.faq-nav{position:sticky;top:calc(var(--altura-cabecalho) + 1rem);display:flex;flex-direction:column;gap:.2rem}
+.faq-nav a{padding:.55rem .8rem;border-radius:var(--raio-botao);font-weight:600;color:var(--texto-suave);font-size:.92rem}
+.faq-nav a:hover{background:var(--marca-suave);color:var(--azul-marca)}
+.faq-grupo{display:grid;gap:.6rem;margin-bottom:2.2rem}
+.faq-grupo h2{font-size:1.3rem;margin-bottom:.4rem}
+.caixa-busca{display:flex;gap:.6rem;align-items:center;background:#fff;border-radius:var(--raio-pilula);padding:.3rem .5rem .3rem 1rem;max-width:520px;margin-top:1.4rem;color:#16233f;box-shadow:var(--sombra-alta)}
+.caixa-busca svg{width:18px;height:18px;color:#1f6feb}
+.caixa-busca input{flex:1;border:0;background:transparent;padding:.65rem 0;color:#16233f}
+@media (max-width:900px){.faq-layout{grid-template-columns:1fr}.faq-nav{position:static;flex-direction:row;flex-wrap:wrap}}
+</style>{% endblock %}
+{% block conteudo %}
+<section class="cabeca-pagina cabeca-pagina--escura"><div class="container"><div class="rotulo">Central de ajuda</div><h1>Dúvidas frequentes</h1><p class="lead">Respostas rápidas sobre busca, visitas, contrato, garantias e o portal.</p><label class="caixa-busca">{{ ic('busca') }}<input id="q" placeholder="Buscar uma dúvida: fiador, pets, reajuste…"></label></div>{% include 'componentes/onda.html' %}</section>
+<div class="container faq-layout">
+  <nav class="faq-nav" aria-label="Temas">{% for chave, nome, itens in faq %}<a href="#{{ chave }}">{{ nome }}</a>{% endfor %}<a href="#termos">Termos e políticas</a></nav>
+  <div id="faq">
+    {% for chave, nome, itens in faq %}<section class="faq-grupo" id="{{ chave }}"><h2>{{ nome }}</h2>{% for p, r in itens %}<details class="faq"><summary>{{ p }}</summary><p>{{ r }}</p></details>{% endfor %}</section>{% endfor %}
+    <section class="faq-grupo" id="termos"><h2>Termos e políticas</h2>
+      <details class="faq"><summary>Termos de uso</summary><p>Ao usar o site e o portal você concorda com as regras de anúncio, as responsabilidades de cada parte e a política de cancelamento. O texto completo pode ser solicitado pelo e-mail {{ email_contato }}.</p></details>
+      <details class="faq"><summary>Política de privacidade (LGPD)</summary><p>Coletamos apenas os dados necessários para a locação: nome, contato e informações do imóvel. Eles são registrados no nosso CRM para atendimento e não são vendidos a terceiros. Você pode pedir acesso, correção ou exclusão a qualquer momento.</p></details>
+      <details class="faq"><summary>Termo de parceria com corretores</summary><p>Define a divisão de comissões, a exclusividade de leads, as regras de conduta e o uso da marca pelos parceiros.</p></details>
+    </section>
+    <p class="suave" id="nada" hidden>Nenhuma resposta encontrada para essa busca.</p>
+  </div>
+</div>
+<section class="secao secao--papel"><div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap"><div><h2>Não encontrou?</h2><p class="lead">Nosso atendimento responde em até 2 horas úteis, de segunda a sábado.</p></div><a class="botao botao--principal botao--grande" href="{{ url_for('site.contato') }}">Falar com a {{ marca }}</a></div></section>
+{% endblock %}
+{% block scripts %}<script>
+q.addEventListener('input', () => { const t = q.value.toLowerCase(); let n = 0; document.querySelectorAll('#faq details').forEach(d => { const ok = !t || d.textContent.toLowerCase().includes(t); d.hidden = !ok; d.open = !!t && ok; if(ok) n++; }); document.querySelectorAll('.faq-grupo').forEach(g => g.hidden = ![...g.querySelectorAll('details')].some(d=>!d.hidden)); nada.hidden = n > 0; });
+</script>{% endblock %}

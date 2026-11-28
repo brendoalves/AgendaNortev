@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% block titulo %}{% block titulo_portal %}Portal{% endblock %} — {{ marca }}{% endblock %}
+{% block estilos %}<style>
+.portal{display:grid;grid-template-columns:240px 1fr;gap:2rem;padding-block:1.6rem 3rem;align-items:start}
+.menu-lateral{background:var(--superficie);border-radius:var(--raio-card);box-shadow:var(--sombra);padding:.7rem;position:sticky;top:calc(var(--altura-cabecalho) + 1rem);display:flex;flex-direction:column;gap:.15rem;border:1px solid var(--linha-suave)}
+.menu-lateral a{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;border-radius:var(--raio-botao);font-weight:600;color:var(--texto-suave);font-size:.93rem}
+.menu-lateral a svg{width:19px;height:19px}
+.menu-lateral a:hover{background:var(--papel);color:var(--texto)}
+.menu-lateral a.ligado{background:var(--marca-suave);color:var(--azul-marca)}
+.menu-lateral .cont{margin-left:auto;background:var(--degrade-botao);color:#fff;font-size:.7rem;font-weight:800;padding:.1rem .45rem;border-radius:var(--raio-pilula)}
+.menu-lateral hr{border:0;border-top:1px solid var(--linha);margin:.5rem 0}
+.menu-lateral .rotulo{padding:.6rem .9rem .2rem;font-size:.68rem}
+.topo{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.topo h1{font-size:1.6rem;flex:none}
+.kpis{display:flex;background:var(--superficie);border-radius:var(--raio-card);box-shadow:var(--sombra);overflow:hidden;flex:1;min-width:0;overflow-x:auto;border:1px solid var(--linha-suave)}
+.kpi{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;border-right:1px solid var(--linha);font-size:.78rem;color:var(--texto-suave);white-space:nowrap;flex:1;justify-content:center}
+.kpi:last-child{border-right:0}
+.kpi svg{width:22px;height:22px;color:var(--azul-marca)}
+.kpi b{display:block;font-size:1.25rem;color:var(--texto);line-height:1}
+.acoes-linha{display:flex;gap:.4rem;flex-wrap:wrap}
+.acoes-linha form{display:inline}
+.cartao-item{background:var(--superficie);border-radius:var(--raio-card);box-shadow:var(--sombra);padding:1.1rem 1.3rem;display:grid;grid-template-columns:1fr auto;gap:.8rem;align-items:center;border:1px solid var(--linha-suave)}
+.mini-foto{width:64px;height:48px;object-fit:cover;border-radius:8px}
+.selo-crm--portal{margin-left:auto}
+@media (max-width:980px){.portal{grid-template-columns:1fr}.menu-lateral{position:static;flex-direction:row;overflow-x:auto;gap:.3rem;padding:.5rem}.menu-lateral a{white-space:nowrap;padding:.55rem .8rem}.menu-lateral hr,.menu-lateral .cont,.menu-lateral .rotulo{display:none}}
+</style>{% block estilos_portal %}{% endblock %}{% endblock %}
+{% block conteudo %}
+<div class="container portal">
+  <nav class="menu-lateral" aria-label="Seções do portal">
+    {% set ep = request.endpoint %}
+    <a href="{{ url_for('portal.painel') }}" class="{{ 'ligado' if ep == 'portal.painel' }}">{{ ic('casa') }}Visão geral</a>
+    {% if usuario.anuncia %}
+    <a href="{{ url_for('portal.imoveis') }}" class="{{ 'ligado' if ep == 'portal.imoveis' }}">{{ ic('predio') }}Meus imóveis</a>
+    <a href="{{ url_for('portal.imovel_form') }}" class="{{ 'ligado' if ep == 'portal.imovel_form' }}">{{ ic('mais') }}Cadastrar imóvel</a>
+    {% endif %}
+    <a href="{{ url_for('portal.favoritos') }}" class="{{ 'ligado' if ep == 'portal.favoritos' }}">{{ ic('coracao') }}Favoritos</a>
+    <a href="{{ url_for('portal.visitas') }}" class="{{ 'ligado' if ep == 'portal.visitas' }}">{{ ic('agenda') }}Visitas{% if n_visitas_pend %}<span class="cont">{{ n_visitas_pend }}</span>{% endif %}</a>
+    <a href="{{ url_for('portal.propostas') }}" class="{{ 'ligado' if ep == 'portal.propostas' }}">{{ ic('mao') }}Propostas{% if n_propostas %}<span class="cont">{{ n_propostas }}</span>{% endif %}</a>
+    <a href="{{ url_for('portal.documentos') }}" class="{{ 'ligado' if ep == 'portal.documentos' }}">{{ ic('doc') }}Documentos</a>
+    <a href="{{ url_for('portal.mensagens') }}" class="{{ 'ligado' if ep == 'portal.mensagens' }}">{{ ic('chat') }}Mensagens{% if n_msgs %}<span class="cont">{{ n_msgs }}</span>{% endif %}</a>
+    {% if usuario.e_admin %}
+    <div class="rotulo">Administração</div>
+    <a href="{{ url_for('portal.integracao') }}" class="{{ 'ligado' if ep == 'portal.integracao' }}">{{ ic('plug') }}MultCRM{% if n_eventos_pend %}<span class="cont">{{ n_eventos_pend }}</span>{% endif %}</a>
+    <a href="{{ url_for('portal.corretores') }}" class="{{ 'ligado' if ep == 'portal.corretores' }}">{{ ic('pessoas') }}Corretores</a>
+    {% endif %}
+    <hr><a href="{{ url_for('conta.sair') }}">{{ ic('sair') }}Sair</a>
+  </nav>
+  <div>
+    <div class="topo"><h1>Olá, {{ usuario.primeiro_nome }}</h1>
+      <div class="kpis">
+        {% if usuario.anuncia %}<a class="kpi" href="{{ url_for('portal.imoveis') }}">{{ ic('casa') }}<span><b>{{ n_imoveis }}</b>imóveis ativos</span></a>{% else %}<a class="kpi" href="{{ url_for('portal.favoritos') }}">{{ ic('coracao') }}<span><b>{{ usuario.favoritos.count() }}</b>favoritos</span></a>{% endif %}
+        <a class="kpi" href="{{ url_for('portal.visitas') }}">{{ ic('agenda') }}<span><b>{{ n_visitas }}</b>visitas agendadas</span></a>
+        <a class="kpi" href="{{ url_for('portal.propostas') }}">{{ ic('mao') }}<span><b>{{ n_propostas }}</b>propostas {{ 'recebidas' if usuario.anuncia else 'em análise' }}</span></a>
+      </div>
+      {% if usuario.anuncia %}<a class="botao botao--principal" href="{{ url_for('portal.imovel_form') }}">{{ ic('mais') }}Novo imóvel</a>{% else %}<a class="botao botao--principal" href="{{ url_for('site.imoveis') }}">{{ ic('busca') }}Buscar imóveis</a>{% endif %}
+    </div>
+    {% block portal %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

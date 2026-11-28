@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% block titulo %}Como funciona — {{ marca }}{% endblock %}
+{% block estilos %}<style>
+.quem{display:flex;gap:.5rem;margin-bottom:2rem}
+.quem button{border:1px solid var(--linha);background:var(--superficie);border-radius:var(--raio-pilula);padding:.6rem 1.2rem;font-weight:700}
+.quem button.ligado{background:var(--degrade-botao);color:#fff;border-color:transparent}
+.garantia{background:var(--superficie);border-radius:var(--raio-card);box-shadow:var(--sombra);padding:1.4rem;display:flex;flex-direction:column;gap:.5rem;border:1px solid var(--linha-suave)}
+.garantia b{font-size:1.05rem}.garantia .v{color:var(--azul-marca);font-weight:800;font-size:1.3rem}.garantia p{color:var(--texto-suave);font-size:.9rem}
+</style>{% endblock %}
+{% block conteudo %}
+<section class="cabeca-pagina cabeca-pagina--escura"><div class="container"><div class="rotulo">Como funciona</div><h1>Simples para quem aluga,<br><span class="destaque-agua">tranquilo para quem anuncia.</span></h1><p class="lead">Escolha o seu lado para ver o passo a passo.</p></div>{% include 'componentes/onda.html' %}</section>
+<section class="container" style="padding-bottom:3rem;padding-top:1rem">
+  <div class="quem"><button class="ligado" onclick="quem('inq',this)">Quero alugar</button><button onclick="quem('prop',this)">Tenho um imóvel</button></div>
+  <div id="inq" class="grade-4">
+    <div class="recurso"><span class="num">01</span><span class="icone">{{ ic('mapa') }}</span><h3>Busque pelo mapa</h3><p>Filtre por bairro, preço, quartos, pets e mobília. Veja o valor total com condomínio e IPTU em cada anúncio.</p></div>
+    <div class="recurso"><span class="num">02</span><span class="icone">{{ ic('agenda') }}</span><h3>Agende a visita</h3><p>Escolha dia e horário na página do imóvel. O corretor confirma no WhatsApp e encontra você no local.</p></div>
+    <div class="recurso"><span class="num">03</span><span class="icone">{{ ic('mao') }}</span><h3>Faça sua proposta</h3><p>Proponha valor e data de início pelo site. Análise de crédito em até 24 horas, sem fiador obrigatório.</p></div>
+    <div class="recurso"><span class="num">04</span><span class="icone">{{ ic('doc') }}</span><h3>Assine e pegue as chaves</h3><p>Contrato digital, vistoria com fotos e entrega das chaves. Tudo fica salvo no seu portal.</p></div>
+  </div>
+  <div id="prop" class="grade-4" hidden>
+    <div class="recurso"><span class="num">01</span><span class="icone">{{ ic('mais') }}</span><h3>Cadastre o imóvel</h3><p>Informações, fotos e valores em 10 minutos. Sugerimos o preço com base nos anúncios da região.</p></div>
+    <div class="recurso"><span class="num">02</span><span class="icone">{{ ic('foto') }}</span><h3>Publicamos e divulgamos</h3><p>Revisão em 24 horas úteis, fotos profissionais nos planos assistidos e divulgação nos portais parceiros.</p></div>
+    <div class="recurso"><span class="num">03</span><span class="icone">{{ ic('pessoas') }}</span><h3>Visitas e propostas</h3><p>Cada interessado entra no MultCRM. Corretor parceiro acompanha as visitas e você decide pelo portal.</p></div>
+    <div class="recurso"><span class="num">04</span><span class="icone">{{ ic('escudo') }}</span><h3>Receba todo dia 5</h3><p>Na administração completa, o repasse é garantido mesmo com atraso do inquilino. Cobrança e manutenção por nossa conta.</p></div>
+  </div>
+</section>
+<section class="secao secao--marca"><div class="container">
+  <div class="secao-cabeca"><div><div class="rotulo">Garantias aceitas</div><h2>Alugue sem fiador</h2><p class="lead">Você escolhe a garantia que cabe no bolso. Todas são aprovadas em até 24 horas.</p></div></div>
+  <div class="grade-3">
+    <div class="garantia"><b>Seguro-fiança</b><span class="v">a partir de 8% do aluguel/mês</span><p>Parcelado na mensalidade, sem valor de entrada. Parceria com Porto Seguro e Tokio Marine.</p></div>
+    <div class="garantia"><b>Caução</b><span class="v">3 aluguéis</span><p>Depósito em conta poupança vinculada, devolvido com rendimento ao fim do contrato.</p></div>
+    <div class="garantia"><b>Título de capitalização</b><span class="v">a partir de 6 aluguéis</span><p>Resgatado integralmente ao fim do contrato. Concorre a sorteios mensais.</p></div>
+  </div>
+</div></section>
+<section class="secao"><div class="container">
+  <div class="secao-cabeca"><div><div class="rotulo">Prazos</div><h2>O que esperar, e quando</h2></div></div>
+  <div class="tabela-rolagem"><table class="tabela"><thead><tr><th>Etapa</th><th>Prazo</th><th>Quem cuida</th></tr></thead><tbody>
+    <tr><td>Confirmação de visita</td><td class="tnum">até 2 horas úteis</td><td>Corretor parceiro</td></tr>
+    <tr><td>Resposta a uma proposta</td><td class="tnum">até 48 horas</td><td>Proprietário, pelo portal</td></tr>
+    <tr><td>Análise de crédito e garantia</td><td class="tnum">até 24 horas</td><td>Equipe {{ marca }}</td></tr>
+    <tr><td>Contrato digital pronto para assinatura</td><td class="tnum">1 dia útil após aprovação</td><td>Jurídico</td></tr>
+    <tr><td>Vistoria de entrada e chaves</td><td class="tnum">até 3 dias úteis após assinatura</td><td>Vistoriador parceiro</td></tr>
+    <tr><td>Repasse ao proprietário</td><td class="tnum">todo dia 5</td><td>Financeiro</td></tr>
+  </tbody></table></div>
+  <div style="display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap"><a class="botao botao--principal botao--grande" href="{{ url_for('site.imoveis') }}">Buscar imóveis</a><a class="botao botao--contorno botao--grande" href="{{ url_for('portal.imovel_form') }}">Anunciar imóvel</a><a class="botao botao--fantasma botao--grande" href="{{ url_for('site.duvidas') }}">Ver dúvidas frequentes</a></div>
+</div></section>
+{% endblock %}
+{% block scripts %}<script>function quem(k,b){document.querySelectorAll('.quem button').forEach(x=>x.classList.remove('ligado'));b.classList.add('ligado');inq.hidden=k!=='inq';prop.hidden=k!=='prop';} if(location.hash==='#proprietario') quem('prop',document.querySelectorAll('.quem button')[1]);</script>{% endblock %}

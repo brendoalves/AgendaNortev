@@ -1,0 +1,6 @@
+{% extends 'portal/base_portal.html' %}
+{% block titulo_portal %}Meus imóveis{% endblock %}
+{% block portal %}
+<div class="painel"><div class="secao-cabeca" style="margin-bottom:.8rem"><div><h3 style="margin:0">Meus imóveis</h3><p class="pequeno suave">{{ imoveis|length }} cadastrados</p></div></div>
+{% if imoveis %}{% with lista=imoveis %}{% include 'portal/_tabela_imoveis.html' %}{% endwith %}{% else %}<div class="aviso aviso--info">Nenhum imóvel cadastrado ainda. <a href="{{ url_for('portal.imovel_form') }}" style="font-weight:700;text-decoration:underline">Cadastrar o primeiro</a>.</div>{% endif %}</div>
+{% endblock %}

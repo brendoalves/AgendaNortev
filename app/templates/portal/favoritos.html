@@ -1,0 +1,4 @@
+{% extends 'portal/base_portal.html' %}
+{% from 'componentes/cartao.html' import cartao %}
+{% block titulo_portal %}Favoritos{% endblock %}
+{% block portal %}<h3 style="margin-bottom:1rem">Imóveis salvos</h3>{% if imoveis %}<div class="grade-3">{% for im in imoveis %}{{ cartao(im) }}{% endfor %}</div>{% else %}<div class="aviso aviso--info">Você ainda não salvou nenhum imóvel. Toque no coração de um anúncio para guardá-lo aqui. <a href="{{ url_for('site.imoveis') }}" style="font-weight:700;text-decoration:underline">Buscar imóveis</a></div>{% endif %}{% endblock %}

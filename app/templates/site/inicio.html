@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% from 'componentes/cartao.html' import cartao %}
+{% block estilos %}<style>
+.proprietario{display:grid;grid-template-columns:1fr 1.1fr;gap:3rem;align-items:center}
+.proprietario .foto{border-radius:var(--raio-bloco);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--sombra-alta)}
+.proprietario .foto img{width:100%;height:100%;object-fit:cover}
+.proprietario .acoes{display:flex;gap:1rem;align-items:center;margin-top:1.6rem;flex-wrap:wrap}
+.numeros{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem}
+.corretores{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center}
+.corretores ul{margin:1rem 0 0;padding:0;list-style:none;display:grid;gap:.6rem}
+.corretores li{display:flex;gap:.6rem;align-items:center}
+.corretores li svg{width:18px;height:18px;color:var(--agua);flex:none}
+.crm-faixa{display:flex;gap:1.2rem;align-items:center;background:var(--superficie);border:1px solid var(--linha-suave);border-radius:var(--raio-card);padding:1.1rem 1.4rem;box-shadow:var(--sombra)}
+.crm-faixa img{width:44px;height:44px;border-radius:12px}
+@media (max-width:900px){.proprietario,.corretores{grid-template-columns:1fr}.numeros{grid-template-columns:1fr 1fr;gap:1.2rem}}
+</style>{% endblock %}
+{% block conteudo %}
+<section class="heroi">
+  <div class="container">
+    <div>
+      <div class="rotulo">Imóveis para alugar em {{ cidade_base }} e região</div>
+      <h1 style="margin-top:.6rem">Seu próximo lar<br><span class="destaque-agua">começa aqui.</span></h1>
+      <p class="lead">Busque pelo mapa, agende a visita em um clique e assine o contrato sem sair de casa. Sem fiador obrigatório.</p>
+      <form class="busca" action="{{ url_for('site.imoveis') }}" method="get">
+        <label class="campo">{{ ic('pino') }}<span class="sr-only">Bairro ou cidade</span><select name="bairro" id="hBairro"><option value="">Bairro ou cidade</option>{% for b in BAIRROS %}<option value="{{ b }}">{{ b }}</option>{% endfor %}</select></label>
+        <label class="campo">{{ ic('casa') }}<span class="sr-only">Tipo de imóvel</span><select name="tipo" id="hTipo"><option value="">Tipo de imóvel</option>{% for t in TIPOS %}<option>{{ t }}</option>{% endfor %}</select></label>
+        <button class="botao botao--principal" type="submit">{{ ic('busca') }}Buscar imóveis</button>
+      </form>
+      <div class="heroi-atalhos"><span class="pequeno" style="opacity:.7;align-self:center">Buscas frequentes:</span><a href="{{ url_for('site.imoveis', bairro='Aldeota') }}">Aldeota</a><a href="{{ url_for('site.imoveis', bairro='Meireles') }}">Meireles</a><a href="{{ url_for('site.imoveis', tipo='Studio') }}">Studios</a><a href="{{ url_for('site.imoveis', pets=1) }}">Aceita pets</a><a href="{{ url_for('site.imoveis', mobiliado=1) }}">Mobiliados</a></div>
+    </div>
+    <div class="heroi-midia"><img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=75" data-reserva="{{ url_for('static', filename='img/hero-varanda.jpg') }}" onerror="if(this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="Varanda de apartamento com vista para os prédios de {{ cidade_base }}" fetchpriority="high">
+      <div class="selo"><span class="pt"></span><div><b>{{ mapa|length }} imóveis disponíveis</b>atualizados hoje</div></div></div>
+  </div>
+  {% with classe='' %}{% include 'componentes/onda.html' %}{% endwith %}
+</section>
+
+<section class="secao" style="padding-top:2rem">
+  <div class="container">
+    <div class="secao-cabeca"><div><div class="rotulo">Encontre seu espaço</div><h2>Um lugar com a sua cara</h2></div><a class="link-seta" href="{{ url_for('site.imoveis') }}">Ver todos os imóveis {{ ic('seta') }}</a></div>
+    <div class="grade-3">{% for im in destaques %}{{ cartao(im) }}{% endfor %}</div>
+  </div>
+</section>
+
+<section class="secao secao--marca">
+  <div class="container">
+    <div class="secao-cabeca"><div><div class="rotulo">Mapa interativo</div><h2>Explore pelo mapa</h2><p class="lead">Escolha a região e descubra imóveis perto de você. Passe o mouse nos preços e clique para ver o imóvel.</p></div></div>
+    <div class="filtros" style="margin-bottom:1.4rem">
+      <label class="pilula">{{ ic('pino') }}<select id="mBairro"><option value="">{{ cidade_base }}, CE</option>{% for b in BAIRROS %}<option>{{ b }}</option>{% endfor %}</select></label>
+      <label class="pilula">{{ ic('etiqueta') }}<select id="mPreco"><option value="">Preço</option><option value="1500">Até R$ 1.500</option><option value="2500">Até R$ 2.500</option><option value="4000">Até R$ 4.000</option><option value="99999">Qualquer valor</option></select></label>
+      <label class="pilula">{{ ic('cama') }}<select id="mQuartos"><option value="">Quartos</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+      <a class="botao botao--fantasma botao--pequeno" href="{{ url_for('site.imoveis') }}">Abrir busca completa {{ ic('seta') }}</a>
+    </div>
+    <div class="mapa" id="mapaInicio" role="region" aria-label="Mapa de imóveis"></div>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="container proprietario">
+    <div class="foto"><img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1000&q=75" data-reserva="{{ url_for('static', filename='img/chaves.jpg') }}" onerror="if(this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="Chaves com chaveiro em formato de casa sobre a mesa"></div>
+    <div>
+      <div class="rotulo">Para proprietários</div>
+      <h2>Seu imóvel merece ser visto.</h2>
+      <p class="lead" style="margin:.6rem 0 1.5rem">Cadastre, publique e acompanhe tudo em um só lugar. Cada interessado vira um contato no seu CRM.</p>
+      <div class="passos">
+        <div class="passo"><span class="n">1</span><div><strong>Cadastre seu imóvel</strong><p>Informações e fotos em poucos minutos, com sugestão de preço pela região.</p></div></div>
+        <div class="passo"><span class="n">2</span><div><strong>Receba propostas</strong><p>Conecte-se com interessados verificados de forma rápida e segura.</p></div></div>
+        <div class="passo"><span class="n">3</span><div><strong>Acompanhe as visitas</strong><p>Organize os agendamentos pelo portal e pelo MultCRM.</p></div></div>
+      </div>
+      <div class="acoes"><a class="botao botao--principal" href="{{ url_for('portal.imovel_form') }}">Anunciar meu imóvel</a><a class="botao botao--fantasma" href="{{ url_for('portal.painel') }}">Acessar meu portal {{ ic('seta') }}</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="secao secao--escura">
+  <div class="container">
+    <div class="numeros">
+      <div class="numero"><b class="tnum">1.240</b><span>imóveis alugados em 2025</span></div>
+      <div class="numero"><b class="tnum">9 dias</b><span>tempo médio para alugar</span></div>
+      <div class="numero"><b class="tnum">38</b><span>bairros atendidos</span></div>
+      <div class="numero"><b class="tnum">4,9</b><span>nota média dos clientes</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="secao secao--papel">
+  <div class="container">
+    <div class="secao-cabeca"><div><div class="rotulo">Quem já alugou</div><h2>Histórias de quem mudou com a {{ marca }}</h2></div></div>
+    <div class="grade-3">{% for d in depoimentos %}<figure class="depoimento"><p>“{{ d.texto }}”</p><figcaption class="quem"><span class="avatar">{{ d.nome[:1] }}</span><span><b>{{ d.nome }}</b>{{ d.papel }}</span></figcaption></figure>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="container corretores">
+    <div>
+      <div class="rotulo">Para corretores</div>
+      <h2>Cadastre-se como corretor parceiro</h2>
+      <p class="lead" style="margin-top:.6rem">Receba leads qualificados da sua região, gerencie visitas e propostas pelo portal e ganhe comissão em cada contrato fechado.</p>
+      <ul><li>{{ ic('check') }}Leads por bairro de atuação</li><li>{{ ic('check') }}Agenda de visitas integrada ao MultCRM</li><li>{{ ic('check') }}Contratos e laudos digitais</li></ul>
+    </div>
+    <div style="display:grid;gap:1rem">
+      <div class="crm-faixa"><img src="{{ url_for('static', filename='img/icone-multcrm.png') }}" alt=""><div><b>Integrado ao MultCRM</b><div class="pequeno suave">Visitas, propostas e mensagens viram contatos e compromissos no CRM da Multimedia.</div></div></div>
+      <div style="display:flex;gap:.8rem;flex-wrap:wrap"><a class="botao botao--principal botao--grande" href="{{ url_for('site.corretor') }}">Quero ser parceiro</a><a class="botao botao--contorno botao--grande" href="{{ url_for('site.sobre') }}">Conheça a {{ marca }}</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script id="dadosMapa" type="application/json">{{ mapa|tojson }}</script>
+<script>
+(function(){
+  const todos = JSON.parse(document.getElementById('dadosMapa').textContent);
+  const B = {{ BAIRROS|tojson }};
+  const mapa = SITE.criarMapa('mapaInicio', {zoom:13, scroll:false}); let camada = null;
+  const desenhar = () => {
+    const b = mBairro.value, p = +mPreco.value||0, q = +mQuartos.value||0;
+    const lista = todos.filter(i => (!b || i.bairro===b) && (!p || i.preco<=p) && (!q || i.quartos>=q));
+    if(camada) mapa.removeLayer(camada.grupo); camada = SITE.marcadores(mapa, lista);
+    if(b && B[b]) mapa.flyTo([B[b].lat, B[b].lng], 15); else mapa.setView(SITE.CENTRO, 13);
+  };
+  ['mBairro','mPreco','mQuartos'].forEach(id => document.getElementById(id).addEventListener('change', e => { e.target.closest('.pilula').classList.toggle('ativa', !!e.target.value); desenhar(); }));
+  desenhar(); const primeiro = todos.find(i => i.destaque); if(primeiro && camada.marc[primeiro.id]) setTimeout(() => camada.marc[primeiro.id].openPopup(), 700);
+})();
+</script>
+{% endblock %}

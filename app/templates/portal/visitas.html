@@ -1,0 +1,13 @@
+{% extends 'portal/base_portal.html' %}
+{% block titulo_portal %}Visitas{% endblock %}
+{% block portal %}
+<h3 style="margin-bottom:1rem">Visitas</h3>
+{% if visitas %}<div style="display:grid;gap:.8rem">{% for v in visitas %}
+<div class="cartao-item"><div><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><b class="tnum">{{ v.inicio|data_br(True) }}</b><span class="badge badge--{{ v.status|classe_status }}">{{ v.status|rotulo_status }}</span>{% if v.multcrm_compromisso_id %}<span class="selo-crm">MultCRM #{{ v.multcrm_compromisso_id }}</span>{% endif %}</div>
+  <div>{% if usuario.anuncia %}{{ v.contato.nome }} · <span class="suave">{{ v.contato.telefone or v.contato.email }}</span>{% else %}{{ v.imovel.bairro }}, {{ v.imovel.cidade }}{% endif %}</div><div class="pequeno suave"><a href="{{ url_for('site.imovel', imovel_id=v.imovel_id) }}">{{ v.imovel.titulo }}</a></div></div>
+  <div class="acoes-linha">{% if v.status in ('pendente','confirmada') %}
+    {% if usuario.anuncia and v.status == 'pendente' %}<form method="post" action="{{ url_for('portal.visita_status', visita_id=v.id) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="status" value="confirmada"><button class="botao botao--principal botao--pequeno">Confirmar</button></form>{% endif %}
+    {% if usuario.anuncia %}<form method="post" action="{{ url_for('portal.visita_status', visita_id=v.id) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="status" value="realizada"><button class="botao botao--contorno botao--pequeno">Marcar realizada</button></form>{% endif %}
+    <form method="post" action="{{ url_for('portal.visita_status', visita_id=v.id) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="status" value="cancelada"><button class="botao botao--fantasma botao--pequeno">Cancelar</button></form>{% endif %}</div></div>
+{% endfor %}</div>{% else %}<div class="aviso aviso--info">Nenhuma visita por enquanto.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf" content="{{ csrf() }}">
+<title>{% block titulo %}{{ marca }} — Imóveis para alugar em {{ cidade_base }}{% endblock %}</title>
+<meta name="description" content="{% block descricao %}Encontre apartamentos, casas e studios para alugar em {{ cidade_base }} e região. Busque pelo mapa, agende visitas e assine tudo online.{% endblock %}">
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+{% block estilos %}{% endblock %}
+</head>
+<body>
+{% from 'componentes/icones.html' import ic %}
+<header class="cabecalho">
+  <div class="container">
+    <a class="marca" href="{{ url_for('site.inicio') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gm" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#1f6feb"/><stop offset="1" stop-color="#4fd1c5"/></linearGradient></defs><path d="M5 29V15a11 11 0 0 1 22 0v14h-7V15a4 4 0 0 0-8 0v14z" fill="url(#gm)"/></svg>{{ marca.rstrip('.') }}<span class="ponto">.</span></a>
+    <button class="botao-menu" aria-label="Abrir menu" aria-expanded="false" onclick="SITE.menu(this)">{{ ic('menu') }}</button>
+    <nav class="nav" id="nav">
+      <a href="{{ url_for('site.imoveis') }}" {% if request.endpoint in ('site.imoveis','site.imovel') %}aria-current="page"{% endif %}>Alugar</a>
+      <a href="{{ url_for('site.anunciar') }}" {% if request.endpoint == 'site.anunciar' %}aria-current="page"{% endif %}>Anunciar imóvel</a>
+      <a href="{{ url_for('site.como_funciona') }}" {% if request.endpoint == 'site.como_funciona' %}aria-current="page"{% endif %}>Como funciona</a>
+      <a href="{{ url_for('site.corretor') }}" {% if request.endpoint == 'site.corretor' %}aria-current="page"{% endif %}>Para corretores</a>
+      <a href="{{ url_for('site.sobre') }}" {% if request.endpoint == 'site.sobre' %}aria-current="page"{% endif %}>Quem somos</a>
+      {% if usuario %}<a href="{{ url_for('portal.painel') }}" class="usuario"><span class="avatar">{{ usuario.iniciais }}</span>{{ usuario.primeiro_nome }}</a>
+      {% else %}<a href="{{ url_for('conta.entrar') }}" class="entrar">{{ ic('pessoas') }}Entrar</a>{% endif %}
+    </nav>
+  </div>
+</header>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for tipo, m in msgs %}<span data-flash="{{ m }}" data-tipo="{{ tipo }}" hidden></span>{% endfor %}{% endwith %}
+<main>{% block conteudo %}{% endblock %}</main>
+{% block rodape %}
+<footer class="rodape">
+  <div class="container">
+    <div class="topo">
+      <div><a class="marca marca--clara" href="{{ url_for('site.inicio') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 29V15a11 11 0 0 1 22 0v14h-7V15a4 4 0 0 0-8 0v14z" fill="#4fd1c5"/></svg>{{ marca.rstrip('.') }}<span class="ponto">.</span></a><p class="slogan">Encontre. Alugue. More. A imobiliária digital de {{ cidade_base }} e região metropolitana.</p></div>
+      <div><h4>Para você</h4><ul><li><a href="{{ url_for('site.imoveis') }}">Buscar imóveis</a></li><li><a href="{{ url_for('portal.favoritos') }}">Meus favoritos</a></li><li><a href="{{ url_for('site.como_funciona') }}">Como funciona</a></li><li><a href="{{ url_for('site.duvidas') }}">Dúvidas frequentes</a></li></ul></div>
+      <div><h4>Para proprietários</h4><ul><li><a href="{{ url_for('site.anunciar') }}">Anunciar imóvel</a></li><li><a href="{{ url_for('portal.painel') }}">Portal do proprietário</a></li><li><a href="{{ url_for('site.corretor') }}">Cadastre-se como corretor</a></li></ul></div>
+      <div><h4>A {{ marca }}</h4><ul><li><a href="{{ url_for('site.sobre') }}">Quem somos</a></li><li><a href="{{ url_for('site.contato') }}">Contato</a></li><li><a href="{{ url_for('site.contato') }}#trabalhe">Trabalhe conosco</a></li><li><a href="{{ url_for('site.duvidas') }}#termos">Privacidade</a></li></ul></div>
+    </div>
+    <div class="base"><span>© {{ ano }} {{ marca }} · {{ creci_empresa }} · {{ endereco_empresa }}</span><span class="multimedia">Tecnologia <a href="https://www.multimediatecnologia.com.br/" rel="noopener" target="_blank" style="opacity:1;font-weight:700">Multimedia</a> · integrado ao MultCRM</span></div>
+  </div>
+</footer>
+<a class="zap" href="https://wa.me/{{ whatsapp }}?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20falar%20sobre%20um%20im%C3%B3vel." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">{{ ic('whatsapp') }}</a>
+{% endblock %}
+<script src="{{ url_for('static', filename='vendor/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/site.js') }}"></script>
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

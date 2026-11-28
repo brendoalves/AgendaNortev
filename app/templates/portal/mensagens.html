@@ -1,0 +1,31 @@
+{% extends 'portal/base_portal.html' %}
+{% block titulo_portal %}Mensagens{% endblock %}
+{% block estilos_portal %}<style>
+.conversas{display:grid;grid-template-columns:290px 1fr;gap:1rem;min-height:420px}
+.lista-conv{background:var(--superficie);border-radius:var(--raio-card);box-shadow:var(--sombra);overflow:hidden;border:1px solid var(--linha-suave)}
+.lista-conv a{display:block;padding:.9rem 1rem;border-bottom:1px solid var(--linha-suave)}
+.lista-conv a.ligado{background:var(--marca-suave)}
+.lista-conv b{display:block;font-size:.9rem}.lista-conv span{font-size:.78rem;color:var(--texto-suave);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat{background:var(--superficie);border-radius:var(--raio-card);box-shadow:var(--sombra);display:flex;flex-direction:column;border:1px solid var(--linha-suave)}
+.chat-msgs{flex:1;padding:1rem;display:flex;flex-direction:column;gap:.6rem;overflow:auto;max-height:440px}
+.balao{max-width:75%;padding:.6rem .9rem;border-radius:14px;font-size:.9rem;background:var(--papel)}
+.balao.eu{align-self:flex-end;background:var(--degrade-botao);color:#fff}
+.balao time{display:block;font-size:.68rem;opacity:.7;margin-top:.2rem}
+.chat-entrada{display:flex;gap:.5rem;padding:.7rem;border-top:1px solid var(--linha)}
+.chat-entrada input{flex:1}
+@media (max-width:980px){.conversas{grid-template-columns:1fr}}
+</style>{% endblock %}
+{% block portal %}
+<h3 style="margin-bottom:1rem">Mensagens</h3>
+{% if conversas %}
+<div class="conversas">
+  <div class="lista-conv">{% for chave, msgs in conversas %}<a href="{{ url_for('portal.mensagens', c=chave[0], i=chave[1]) }}" class="{{ 'ligado' if chave == sel }}"><b>{{ msgs[0].contato.nome if usuario.anuncia else (msgs[0].imovel.bairro if msgs[0].imovel else 'Atendimento') }}</b><span>{{ msgs[0].imovel.titulo if msgs[0].imovel else 'Contato geral' }}</span><span>{{ msgs[-1].texto }}</span></a>{% endfor %}</div>
+  <div class="chat">
+    <div style="padding:.9rem 1rem;border-bottom:1px solid var(--linha)"><b>{{ atual[0].contato.nome if usuario.anuncia else 'Equipe ' ~ marca }}</b><div class="pequeno suave">{% if atual[0].imovel %}sobre <a href="{{ url_for('site.imovel', imovel_id=atual[0].imovel_id) }}" style="color:var(--azul-marca);font-weight:600">{{ atual[0].imovel.titulo }}</a>{% else %}contato geral{% endif %}{% if atual[0].contato.telefone %} · {{ atual[0].contato.telefone }}{% endif %}</div></div>
+    <div class="chat-msgs" id="chatMsgs">{% for m in atual %}<div class="balao {{ 'eu' if (m.de_equipe and usuario.anuncia) or (not m.de_equipe and not usuario.anuncia) }}">{{ m.texto }}<time>{{ m.criado_em|data_br(True) }}</time></div>{% endfor %}</div>
+    <form class="chat-entrada" method="post" action="{{ url_for('portal.mensagens') }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="contato_id" value="{{ sel[0] }}"><input type="hidden" name="imovel_id" value="{{ sel[1] or '' }}"><input class="entrada" name="texto" placeholder="Escreva sua resposta…" autocomplete="off" required><button class="botao botao--principal botao--pequeno" type="submit">Enviar</button></form>
+  </div>
+</div>
+<script>const b = document.getElementById('chatMsgs'); b.scrollTop = b.scrollHeight;</script>
+{% else %}<div class="aviso aviso--info">Nenhuma mensagem ainda. Quando alguém escrever sobre um imóvel, a conversa aparece aqui.</div>{% endif %}
+{% endblock %}

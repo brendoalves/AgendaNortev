@@ -1,0 +1,10 @@
+<div class="tabela-rolagem"><table class="tabela"><thead><tr><th>Imóvel</th><th>Aluguel</th><th>Status</th><th>Visitas na página</th><th></th></tr></thead><tbody>
+{% for i in lista %}<tr>
+  <td><div style="display:flex;gap:.7rem;align-items:center"><img class="mini-foto" src="{{ i.foto_url(0) }}" data-reserva="{{ i.foto_reserva(0) }}" onerror="if(this.dataset.reserva&&this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt=""><div><b>{{ i.titulo }}</b><div class="pequeno suave">{{ i.codigo }} · {{ i.bairro }} · {{ i.quartos }} q · {{ i.area }} m²</div></div></div></td>
+  <td class="tnum"><b>{{ i.preco|brl }}</b><span class="pequeno suave">/mês</span></td>
+  <td><span class="badge badge--{{ i.status|classe_status }}">{{ i.status|rotulo_status }}</span></td>
+  <td class="tnum suave pequeno">{{ i.visualizacoes }}</td>
+  <td><div class="acoes-linha"><a class="botao botao--contorno botao--pequeno" href="{{ url_for('site.imovel', imovel_id=i.id) }}">Ver</a><a class="botao botao--contorno botao--pequeno" href="{{ url_for('portal.imovel_form', imovel_id=i.id) }}">Editar</a>
+    <form method="post" action="{{ url_for('portal.imovel_status', imovel_id=i.id) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}">{% if i.status == 'ativo' %}<input type="hidden" name="status" value="pausado"><button class="botao botao--fantasma botao--pequeno" type="submit">Pausar</button>{% else %}<input type="hidden" name="status" value="ativo"><button class="botao botao--fantasma botao--pequeno" type="submit">Publicar</button>{% endif %}</form></div></td>
+</tr>{% endfor %}
+</tbody></table></div>

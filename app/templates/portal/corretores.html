@@ -1,0 +1,8 @@
+{% extends 'portal/base_portal.html' %}
+{% block titulo_portal %}Corretores{% endblock %}
+{% block portal %}
+<div class="painel"><h3>Cadastros de corretores parceiros</h3><div class="tabela-rolagem"><table class="tabela"><thead><tr><th>Nome</th><th>CRECI</th><th>Bairros</th><th>Experiência</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in cadastros %}<tr><td><b>{{ c.contato.nome }}</b><div class="pequeno suave">{{ c.contato.email }} · {{ c.contato.telefone }}</div></td><td>{{ c.creci }}<div class="pequeno suave">{{ c.situacao }}</div></td><td class="pequeno">{{ c.bairros|join(', ') }}</td><td class="pequeno">{{ c.experiencia }}<br>{{ c.foco }}</td><td><span class="badge badge--{{ c.status|classe_status }}">{{ c.status|rotulo_status }}</span></td>
+  <td><div class="acoes-linha">{% if c.status == 'em_analise' %}<form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="status" value="aprovado"><button class="botao botao--principal botao--pequeno">Aprovar</button></form><form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="status" value="recusado"><button class="botao botao--contorno botao--pequeno">Recusar</button></form>{% endif %}</div></td></tr>
+{% else %}<tr><td colspan="6" class="suave">Nenhum cadastro ainda.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

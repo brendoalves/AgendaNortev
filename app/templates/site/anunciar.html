@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% block titulo %}Anuncie seu imóvel para alugar — {{ marca }}{% endblock %}
+{% block estilos %}<style>
+.heroi .foto{border-radius:var(--raio-bloco);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--sombra-alta);justify-self:end;width:100%;max-width:520px}
+.heroi .foto img{width:100%;height:100%;object-fit:cover}
+.simulador{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+.simulador .saida{background:var(--degrade-escuro);color:#fff;border-radius:var(--raio-bloco);padding:1.8rem}
+.simulador .saida b{font-size:2.4rem;letter-spacing:-.03em;display:block;background:var(--degrade-destaque);-webkit-background-clip:text;background-clip:text;color:transparent}
+.compara{width:100%;border-collapse:collapse}
+.compara th,.compara td{padding:.85rem;border-bottom:1px solid var(--linha);text-align:left;font-size:.92rem}
+.compara th:not(:first-child),.compara td:not(:first-child){text-align:center}
+.compara thead th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)}
+.compara .sim{color:var(--azul-marca);font-weight:800}.compara .nao{color:var(--linha)}
+@media (max-width:900px){.simulador{grid-template-columns:1fr}.heroi .foto{max-width:100%}}
+</style>{% endblock %}
+{% block conteudo %}
+<section class="heroi"><div class="container" style="min-height:0">
+  <div><div class="rotulo">Para proprietários</div><h1 style="margin-top:.6rem">Alugue seu imóvel<br><span class="destaque-agua">sem dor de cabeça.</span></h1><p class="lead">Anuncie grátis, receba propostas de interessados verificados e deixe contrato, vistoria e cobrança com a gente.</p>
+    <div style="display:flex;gap:1rem;margin-top:1.6rem;flex-wrap:wrap"><a class="botao botao--principal botao--grande" href="{{ url_for('portal.imovel_form') }}">Anunciar meu imóvel</a><a class="botao botao--claro botao--grande" href="#planos">Ver planos</a></div>
+    <p class="pequeno" style="margin-top:1rem;opacity:.7">Sem exclusividade. Sem taxa de cadastro. Cancele quando quiser.</p></div>
+  <div class="foto"><img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1000&q=75" data-reserva="{{ url_for('static', filename='img/chaves.jpg') }}" onerror="if(this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="Chaves de um imóvel"></div>
+</div>{% include 'componentes/onda.html' %}</section>
+
+<section class="secao"><div class="container">
+  <div class="secao-cabeca"><div><div class="rotulo">Como funciona</div><h2>Do cadastro ao primeiro aluguel em quatro passos</h2></div></div>
+  <div class="grade-4">
+    <div class="recurso"><span class="num">01</span><span class="icone">{{ ic('mais') }}</span><h3>Cadastre</h3><p>Informações, fotos e valores em cerca de 10 minutos pelo portal. Sugerimos o preço com base nos anúncios da região.</p></div>
+    <div class="recurso"><span class="num">02</span><span class="icone">{{ ic('foto') }}</span><h3>Publique</h3><p>Revisamos o anúncio em até 24 horas úteis e o divulgamos no site, no mapa e nos portais parceiros.</p></div>
+    <div class="recurso"><span class="num">03</span><span class="icone">{{ ic('agenda') }}</span><h3>Receba visitas e propostas</h3><p>Interessados agendam pelo site. Cada contato entra no MultCRM e um corretor parceiro acompanha as visitas.</p></div>
+    <div class="recurso"><span class="num">04</span><span class="icone">{{ ic('doc') }}</span><h3>Assine e receba</h3><p>Análise de crédito, garantia, contrato digital e vistoria. O aluguel cai na sua conta todo dia 5.</p></div>
+  </div>
+</div></section>
+
+<section class="secao secao--marca"><div class="container simulador">
+  <div><div class="rotulo">Simule</div><h2>Quanto vale o seu aluguel?</h2><p class="lead" style="margin:.6rem 0 1.2rem">Estimativa com base nos imóveis anunciados aqui. Para um valor preciso, nossa equipe faz avaliação gratuita.</p>
+    <div class="form-linha"><div class="campo-grupo"><label for="sBairro">Bairro</label><select id="sBairro">{% for b in BAIRROS %}<option>{{ b }}</option>{% endfor %}</select></div><div class="campo-grupo"><label for="sTipo">Tipo</label><select id="sTipo">{% for t in TIPOS %}<option>{{ t }}</option>{% endfor %}</select></div><div class="campo-grupo"><label for="sArea">Área (m²)</label><input id="sArea" type="number" value="70" min="15"></div></div></div>
+  <div class="saida"><span class="pequeno" style="opacity:.7">Faixa estimada de aluguel</span><b id="sOut" class="tnum">—</b><span id="sRef" class="pequeno" style="opacity:.8"></span><div style="margin-top:1.2rem"><a class="botao botao--principal" href="{{ url_for('portal.imovel_form') }}">Anunciar com esse valor</a></div></div>
+</div></section>
+
+<section class="secao" id="planos"><div class="container">
+  <div class="secao-cabeca"><div><div class="rotulo">Planos</div><h2>Escolha quanto quer delegar</h2></div></div>
+  <div class="tabela-rolagem"><table class="compara">
+    <thead><tr><th></th><th>Anúncio grátis<br><span class="suave" style="font-weight:600;text-transform:none;letter-spacing:0">R$ 0</span></th><th>Locação assistida<br><span class="suave" style="font-weight:600;text-transform:none;letter-spacing:0">1 aluguel na assinatura</span></th><th>Administração completa<br><span class="suave" style="font-weight:600;text-transform:none;letter-spacing:0">8% ao mês</span></th></tr></thead>
+    <tbody>
+      {% for linha, a, b, c in [('Anúncio no site, mapa e portais parceiros',1,1,1),('Agendamento de visitas pelo portal',1,1,1),('Contatos registrados no MultCRM',1,1,1),('Corretor acompanha as visitas',0,1,1),('Fotos profissionais e tour virtual',0,1,1),('Análise de crédito e contrato digital',0,1,1),('Vistoria de entrada e saída',0,1,1),('Cobrança e repasse garantido no dia 5',0,0,1),('Manutenções e atendimento ao inquilino',0,0,1),('Assessoria jurídica e cobrança de inadimplência',0,0,1)] %}
+      <tr><td>{{ linha }}</td>{% for v in [a,b,c] %}<td class="{{ 'sim' if v else 'nao' }}">{{ '✓' if v else '—' }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody></table></div>
+  <div style="display:flex;gap:1rem;margin-top:1.6rem;flex-wrap:wrap"><a class="botao botao--principal botao--grande" href="{{ url_for('portal.imovel_form') }}">Começar grátis</a><a class="botao botao--contorno botao--grande" href="{{ url_for('site.contato') }}">Falar com um consultor</a></div>
+</div></section>
+{% endblock %}
+{% block scripts %}<script>
+const sb = sBairro, st = sTipo, sa = sArea;
+async function sim(){ const r = await fetch(`/api/sugerir-preco?bairro=${encodeURIComponent(sb.value)}&tipo=${encodeURIComponent(st.value)}&area=${sa.value||0}`); const d = await r.json();
+  if(d.valor){ sOut.textContent = `${SITE.brl(d.faixa[0])} a ${SITE.brl(d.faixa[1])}`; sRef.textContent = `Média de ${SITE.brl(d.m2)}/m² em ${sb.value}, com base em ${d.referencias} ${d.referencias===1?'anúncio':'anúncios'}.`; }
+  else { sOut.textContent = 'Sem referência'; sRef.textContent = 'Ainda não há anúncios nessa região. Nossa equipe avalia gratuitamente.'; } }
+[sb,st,sa].forEach(el=>el.addEventListener('input', sim)); sim();
+</script>{% endblock %}

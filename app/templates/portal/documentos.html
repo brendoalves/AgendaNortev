@@ -1,0 +1,9 @@
+{% extends 'portal/base_portal.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% block titulo_portal %}Documentos{% endblock %}
+{% block estilos_portal %}<style>.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.9rem}.doc{background:var(--superficie);border-radius:var(--raio-card);box-shadow:var(--sombra);padding:1rem 1.1rem;display:flex;gap:.8rem;align-items:flex-start;border:1px solid var(--linha-suave)}.doc svg{width:22px;height:22px;color:var(--azul-marca);flex:none;margin-top:.1rem}.doc b{display:block;font-size:.92rem}.doc span{font-size:.78rem;color:var(--texto-suave)}</style>{% endblock %}
+{% block portal %}
+<div class="secao-cabeca" style="margin-bottom:1rem"><h3 style="margin:0">Documentos</h3><button class="botao botao--contorno botao--pequeno" type="button" onclick="SITE.toast('Envio de documentos: selecione o arquivo no seu computador.')">{{ ic('mais') }}Enviar documento</button></div>
+{% if docs %}<div class="docs">{% for d in docs %}<div class="doc">{{ ic('doc') }}<div><b>{{ d.titulo }}</b><span>{{ d.detalhe }}</span><div style="margin-top:.4rem"><span class="badge badge--{{ d.status|classe_status }}">{{ d.status|rotulo_status }}</span></div></div></div>{% endfor %}</div>
+{% else %}<div class="aviso aviso--info">Seus contratos, laudos de vistoria e comprovantes aparecerão aqui assim que a primeira proposta for aceita.</div>{% endif %}
+{% endblock %}

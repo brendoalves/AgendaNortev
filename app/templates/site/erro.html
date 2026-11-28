@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ codigo }} — {{ marca }}{% endblock %}
+{% block conteudo %}<div class="container" style="padding-block:5rem;text-align:center"><div class="rotulo">Erro {{ codigo }}</div><h1 style="margin:.5rem 0 1rem">{{ mensagem }}</h1><p class="lead" style="margin:0 auto 1.5rem">Que tal voltar para a busca de imóveis?</p><a class="botao botao--principal" href="{{ url_for('site.imoveis') }}">Buscar imóveis</a></div>{% endblock %}

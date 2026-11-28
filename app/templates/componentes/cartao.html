@@ -1,0 +1,21 @@
+{% from 'componentes/icones.html' import ic %}
+{% macro cartao(im, linha=False) -%}
+<article class="cartao {{ 'cartao--linha' if linha }}" data-id="{{ im.id }}" data-lat="{{ im.lat }}" data-lng="{{ im.lng }}">
+  <a class="midia" href="{{ url_for('site.imovel', imovel_id=im.id) }}" aria-label="{{ im.titulo }}">
+    <img src="{{ im.foto_url(0) }}" data-reserva="{{ im.foto_reserva(0) }}" onerror="if(this.dataset.reserva&&this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="{{ im.titulo }}" loading="lazy">
+    {% if im.destaque %}<span class="etiqueta etiqueta--agua">Destaque</span>{% elif im.mobiliado %}<span class="etiqueta">Mobiliado</span>{% endif %}
+  </a>
+  <button class="favorito {{ 'ligado' if usuario and im in usuario.favoritos }}" data-id="{{ im.id }}" aria-label="Favoritar" type="button" onclick="SITE.favoritar(this, {{ im.id }})">{{ ic('coracao') }}</button>
+  <div class="corpo">
+    <div class="onde">{{ ic('pino') }}{{ im.bairro }}, {{ im.cidade }}</div>
+    <h3><a href="{{ url_for('site.imovel', imovel_id=im.id) }}">{{ im.titulo if linha else im.bairro }}</a></h3>
+    <div class="preco">{{ im.preco|brl }}<small>/mês</small></div>
+    <div class="specs">
+      {% if im.quartos %}<span>{{ ic('cama') }}{{ im.quartos|plural('quarto','quartos') }}</span>{% endif %}
+      {% if im.banheiros %}<span>{{ ic('banho') }}{{ im.banheiros|plural('banheiro','banheiros') }}</span>{% endif %}
+      {% if im.vagas %}<span>{{ ic('carro') }}{{ im.vagas|plural('vaga','vagas') }}</span>{% endif %}
+      <span>{{ ic('area') }}{{ im.area }} m²</span>
+    </div>
+  </div>
+</article>
+{%- endmacro %}

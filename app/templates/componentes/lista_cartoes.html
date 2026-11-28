@@ -1,0 +1,2 @@
+{% from 'componentes/cartao.html' import cartao %}
+{% for im in imoveis %}{{ cartao(im, linha=linha) }}{% endfor %}

@@ -1,0 +1,11 @@
+{% extends 'portal/base_portal.html' %}
+{% block titulo_portal %}Propostas{% endblock %}
+{% block portal %}
+<h3 style="margin-bottom:1rem">{{ 'Propostas recebidas' if usuario.anuncia else 'Minhas propostas' }}</h3>
+{% if propostas %}<div style="display:grid;gap:.8rem">{% for p in propostas %}
+<div class="cartao-item"><div><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><b>{{ p.contato.nome if usuario.anuncia else p.imovel.bairro }}</b><span class="badge badge--{{ p.status|classe_status }}">{{ p.status|rotulo_status }}</span></div>
+  <div class="pequeno suave"><a href="{{ url_for('site.imovel', imovel_id=p.imovel_id) }}">{{ p.imovel.titulo }}</a> · início {{ p.inicio_desejado|data_br }} · {{ p.prazo_meses }} meses · enviada em {{ p.criado_em|data_br }}</div>{% if p.observacoes %}<div class="pequeno" style="margin-top:.3rem">“{{ p.observacoes }}”</div>{% endif %}</div>
+  <div style="text-align:right"><div class="tnum" style="font-weight:800;font-size:1.3rem;color:var(--azul-marca)">{{ p.valor|brl }}<span class="pequeno suave">/mês</span></div><div class="pequeno suave">{{ p.percentual }}% do valor pedido</div>
+  {% if usuario.anuncia and p.status == 'em_analise' %}<div class="acoes-linha" style="justify-content:flex-end;margin-top:.5rem"><form method="post" action="{{ url_for('portal.proposta_status', proposta_id=p.id) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="status" value="aceita"><button class="botao botao--principal botao--pequeno">Aceitar</button></form><form method="post" action="{{ url_for('portal.proposta_status', proposta_id=p.id) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="status" value="recusada"><button class="botao botao--contorno botao--pequeno">Recusar</button></form></div>{% endif %}</div></div>
+{% endfor %}</div>{% else %}<div class="aviso aviso--info">Nenhuma proposta ainda.</div>{% endif %}
+{% endblock %}
