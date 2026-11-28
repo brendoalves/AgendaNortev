@@ -6,12 +6,36 @@ from flask import Blueprint, abort, current_app, flash, jsonify, redirect, rende
 from .. import db
 from ..dados_demo import BAIRROS, COMODIDADES, DEPOIMENTOS, FAQ, TIPOS, sugerir_preco
 from ..integracoes import multcrm
-from ..modelos import AlertaBusca, CadastroCorretor, Contato, Imovel, Mensagem, Proposta, Usuario, Visita
+from ..modelos import AlertaBusca, CadastroCorretor, Contato, Denuncia, Imovel, Mensagem, Proposta, Usuario, Visita
+from ..pontos_interesse import bairros_proximos, por_perto
 from ..utilitarios import confere_csrf, limpar_telefone, usuario_atual
 
 bp = Blueprint("site", __name__)
 
 HORARIOS = ["09:00", "10:30", "12:00", "14:00", "15:30", "17:00"]
+NO_IMOVEL = {"Varanda", "Ar-condicionado", "Armários planejados", "Área de serviço"}
+MOTIVOS_DENUNCIA = ["Imóvel já alugado ou indisponível", "Preço ou informações diferentes do anúncio", "Fotos não correspondem ao imóvel", "Suspeita de golpe ou pedido de pagamento antecipado", "Conteúdo ofensivo ou discriminatório", "Outro"]
+
+
+def perguntas_automaticas(im, perto):
+    """Perguntas e respostas geradas a partir dos dados do anúncio, como nos portais."""
+    q = []
+    q.append(("O imóvel é mobiliado?", "Sim, o anúncio informa que o imóvel está mobiliado." if im.mobiliado else "Não. O imóvel é entregue sem mobília."))
+    q.append(("Aceita pets?", "Sim, o condomínio aceita animais de estimação." if im.aceita_pets else "O anúncio não indica aceitação de pets. Pergunte ao responsável pela página do imóvel."))
+    com = set(im.comodidades)
+    cond = [c for c in com if c not in NO_IMOVEL]
+    if cond:
+        q.append(("O que tem no condomínio?", "O condomínio tem " + ", ".join(sorted(cond)).lower() + "."))
+    q.append(("Tem vaga de garagem?", f"Sim, {im.vagas} {'vaga' if im.vagas == 1 else 'vagas'}." if im.vagas else "Não há vaga de garagem."))
+    if "Elevador" in com:
+        q.append(("Tem elevador?", "Sim, o prédio tem elevador."))
+    q.append(("Quanto custa por mês, no total?", f"Aluguel de R$ {im.preco:,} mais condomínio de R$ {im.condominio or 0:,} e IPTU de R$ {im.iptu or 0:,}, totalizando R$ {im.total_mensal:,} por mês.".replace(",", ".")))
+    for g in perto:
+        if g["categoria"] in ("Praias", "Parques", "Transporte", "Shoppings"):
+            itens = g["itens"][:2]
+            q.append((f"Tem {g['categoria'].lower()} perto?", "Sim: " + " e ".join(f"{i['nome']} ({i['texto']}, cerca de {i['minutos']} min a pé)" for i in itens) + "."))
+    q.append(("Precisa de fiador?", "Não. Aceitamos seguro-fiança, caução de 3 aluguéis ou título de capitalização, com aprovação em até 24 horas."))
+    return q[:8]
 
 
 def _ativos():
@@ -138,8 +162,55 @@ def imovel(imovel_id):
     similares = (_ativos().filter(Imovel.id != im.id).filter((Imovel.bairro == im.bairro) | (Imovel.tipo == im.tipo))
                  .order_by(Imovel.destaque.desc()).limit(3).all())
     u = usuario_atual()
-    return render_template("site/imovel.html", im=im, similares=similares, horarios=HORARIOS,
+    perto = por_perto(im.lat, im.lng)
+    resp = im.corretor or im.dono
+    ativos_anunciante = Imovel.query.filter(Imovel.status == "ativo", (Imovel.corretor_id == resp.id) | (Imovel.dono_id == resp.id)).count() if resp else 0
+    rua = (im.endereco or "").split(",")[0].strip()
+    mesmo_endereco = _ativos().filter(Imovel.id != im.id, Imovel.endereco.like(f"{rua}%")).limit(4).all() if rua else []
+    return render_template("site/imovel.html", im=im, similares=similares, horarios=HORARIOS, perto=perto, perguntas=perguntas_automaticas(im, perto),
+                           resp=resp, ativos_anunciante=ativos_anunciante, nivel=("Ouro" if ativos_anunciante >= 6 else "Prata" if ativos_anunciante >= 3 else "Bronze"),
+                           mesmo_endereco=mesmo_endereco, bairros_perto=bairros_proximos(im.bairro, BAIRROS), no_imovel=[c for c in im.comodidades if c in NO_IMOVEL],
+                           no_condominio=[c for c in im.comodidades if c not in NO_IMOVEL], motivos=MOTIVOS_DENUNCIA,
                            favorito=bool(u and im in u.favoritos), hoje=datetime.now().date())
+
+
+@bp.post("/imovel/<int:imovel_id>/telefone")
+def ver_telefone(imovel_id):
+    """Revela o telefone do anunciante e registra o interesse como lead (evento para o CRM)."""
+    im = db.session.get(Imovel, imovel_id) or abort(404)
+    resp = im.corretor or im.dono
+    u = usuario_atual()
+    if u:
+        c = Contato.obter_ou_criar(u.nome, u.email, u.telefone, f"{current_app.config['MULTCRM_ORIGEM']}: viu telefone", u)
+        multcrm.registrar_evento("telefone.visto", {"contato": multcrm.contato_para_crm(c, "viu telefone"), "imovel": multcrm.imovel_para_crm(im)})
+    else:
+        multcrm.registrar_evento("telefone.visto", {"contato": None, "imovel": multcrm.imovel_para_crm(im), "anonimo": True})
+    db.session.commit()
+    tel = (resp.telefone if resp and resp.telefone else None) or ("+" + current_app.config["WHATSAPP"])
+    return jsonify({"telefone": tel, "nome": resp.nome if resp else "Equipe"})
+
+
+@bp.post("/imovel/<int:imovel_id>/denunciar")
+def denunciar(imovel_id):
+    confere_csrf()
+    im = db.session.get(Imovel, imovel_id) or abort(404)
+    d = Denuncia(imovel=im, motivo=request.form.get("motivo"), detalhes=request.form.get("detalhes"), email=request.form.get("email"))
+    db.session.add(d); db.session.flush()
+    multcrm.registrar_evento("denuncia.recebida", {"denunciaId": d.id, "imovel": multcrm.imovel_para_crm(im), "motivo": d.motivo, "detalhes": d.detalhes, "email": d.email})
+    db.session.commit()
+    flash("Denúncia registrada. Nossa equipe analisa em até 1 dia útil.", "ok")
+    return redirect(url_for("site.imovel", imovel_id=im.id))
+
+
+@bp.route("/anunciante/<int:usuario_id>")
+def anunciante(usuario_id):
+    """Estoque do anunciante (corretor ou proprietário), como a página "ver estoque" dos portais."""
+    a = db.session.get(Usuario, usuario_id) or abort(404)
+    lista = _ativos().filter((Imovel.corretor_id == a.id) | (Imovel.dono_id == a.id)).order_by(Imovel.destaque.desc(), Imovel.criado_em.desc()).all()
+    if not lista and not (usuario_atual() and usuario_atual().e_admin):
+        abort(404)
+    return render_template("site/anunciante.html", a=a, imoveis=lista, mapa=[i.para_json() for i in lista if i.lat],
+                           nivel=("Ouro" if len(lista) >= 6 else "Prata" if len(lista) >= 3 else "Bronze"))
 
 
 def _contato_do_form(origem):

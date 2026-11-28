@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'componentes/icones.html' import ic %}
+{% from 'componentes/cartao.html' import cartao %}
+{% block titulo %}Imóveis de {{ a.nome }} — {{ marca }}{% endblock %}
+{% block estilos %}<style>.cabeca-anunciante{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}.cabeca-anunciante .avatar{width:64px;height:64px;font-size:1.4rem}.mapa{height:360px;margin-top:1.5rem}</style>{% endblock %}
+{% block conteudo %}
+<section class="cabeca-pagina"><div class="container cabeca-anunciante">
+  <span class="avatar">{{ a.iniciais }}</span>
+  <div style="flex:1;min-width:240px"><div class="rotulo">{{ 'Corretor parceiro' if a.papel == 'corretor' else 'Proprietário' if a.papel == 'proprietario' else 'Imobiliária' }}</div><h1 style="font-size:1.9rem">{{ a.nome }}</h1><p class="suave">{{ a.creci or creci_empresa }}{% if a.verificado %} · <span class="verificado">{{ ic('escudo') }}Identidade verificada</span>{% endif %} · <b class="selo-nivel selo-nivel--{{ nivel|lower }}">{{ nivel }}</b> · {{ imoveis|length }} {{ 'imóvel ativo' if imoveis|length == 1 else 'imóveis ativos' }}</p></div>
+  <a class="botao botao--whatsapp" href="https://wa.me/{{ whatsapp }}?text={{ ('Olá! Vi os imóveis de ' ~ a.nome ~ ' no site.')|urlencode }}" target="_blank" rel="noopener">{{ ic('whatsapp') }}Falar no WhatsApp</a>
+</div></section>
+<div class="container" style="padding-bottom:4rem">
+  <div class="grade-3">{% for im in imoveis %}{{ cartao(im) }}{% else %}<div class="aviso aviso--info">Nenhum imóvel ativo no momento.</div>{% endfor %}</div>
+  {% if mapa %}<div class="mapa" id="mapa"></div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if mapa %}<script>const lista = {{ mapa|tojson }}; const mapa = SITE.criarMapa('mapa', {zoom:12, scroll:false}); const c = SITE.marcadores(mapa, lista); if(lista.length) mapa.fitBounds(c.grupo.getBounds().pad(.2), {maxZoom:14});</script>{% endif %}{% endblock %}

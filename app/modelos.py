@@ -301,3 +301,16 @@ class AlertaBusca(db.Model):
             return json.loads(self.filtros_json or "{}")
         except ValueError:
             return {}
+
+
+class Denuncia(db.Model):
+    """Denúncia de anúncio (conteúdo enganoso, imóvel indisponível, golpe)."""
+    __tablename__ = "denuncias"
+    id = db.Column(db.Integer, primary_key=True)
+    imovel_id = db.Column(db.Integer, db.ForeignKey("imoveis.id"), nullable=False)
+    motivo = db.Column(db.String(80))
+    detalhes = db.Column(db.Text)
+    email = db.Column(db.String(160))
+    status = db.Column(db.String(20), default="aberta")  # aberta | analisada | improcedente
+    criado_em = db.Column(db.DateTime, default=agora)
+    imovel = db.relationship("Imovel")

@@ -46,7 +46,7 @@
 </style>{% endblock %}
 {% block conteudo %}
 <div class="container">
-  <nav class="trilha" aria-label="Você está aqui"><a href="{{ url_for('site.inicio') }}">Início</a> › <a href="{{ url_for('site.imoveis') }}">Alugar</a> › <a href="{{ url_for('site.imoveis', bairro=im.bairro) }}">{{ im.bairro }}</a> › <span>{{ im.tipo }}</span></nav>
+  <nav class="trilha" aria-label="Você está aqui"><a href="{{ url_for('site.inicio') }}">Início</a> › <a href="{{ url_for('site.imoveis', tipo=im.tipo) }}">{{ im.tipo }}{{ '' if im.tipo.endswith('s') else 's' }} para alugar</a> › <a href="{{ url_for('site.imoveis', cidade=im.cidade) }}">{{ im.cidade }}</a> › <a href="{{ url_for('site.imoveis', bairro=im.bairro) }}">{{ im.bairro }}</a> › <span>{{ (im.endereco or '').split(',')[0] }}</span></nav>
   <div class="galeria">
     {% set fotos = im.fotos %}
     <a class="principal" href="#" onclick="abrir(0);return false"><img src="{{ im.foto_url(0) }}" data-reserva="{{ im.foto_reserva(0) }}" onerror="if(this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="{{ im.titulo }}"></a>
@@ -68,9 +68,15 @@
         <div>{{ ic('banho') }}<b>{{ im.banheiros }}</b><span>{{ 'banheiro' if im.banheiros == 1 else 'banheiros' }}</span></div>
         <div>{{ ic('carro') }}<b>{{ im.vagas }}</b><span>{{ 'vaga' if im.vagas == 1 else 'vagas' }}</span></div>
       </div>
-      <section><h3 style="margin-bottom:.6rem">Sobre o imóvel</h3><p class="suave" style="max-width:70ch;font-size:1rem;white-space:pre-line">{{ im.descricao }}</p></section>
-      {% if im.comodidades %}<section><h3 style="margin-bottom:.8rem">Comodidades</h3><ul class="comod">{% for c in im.comodidades %}<li>{{ ic('check') }}{{ c }}</li>{% endfor %}</ul></section>{% endif %}
-      <section><h3 style="margin-bottom:.8rem">Localização</h3><div class="mapa" id="mapa"></div><p class="pequeno suave" style="margin-top:.5rem">A localização exata é informada após o agendamento da visita.</p></section>
+      {% if no_imovel or no_condominio %}<section><h3 style="margin-bottom:.8rem">Características do {{ im.tipo|lower }}</h3>
+        {% if no_imovel %}<h4 class="sub">No imóvel</h4><ul class="comod">{% if im.mobiliado %}<li>{{ ic('check') }}Mobiliado</li>{% endif %}{% if im.aceita_pets %}<li>{{ ic('check') }}Aceita pet</li>{% endif %}{% for c in no_imovel %}<li>{{ ic('check') }}{{ c }}</li>{% endfor %}</ul>{% endif %}
+        {% if no_condominio %}<h4 class="sub">No condomínio</h4><ul class="comod" id="listaCond">{% for c in no_condominio %}<li {% if loop.index > 6 %}class="mais-oculto" hidden{% endif %}>{{ ic('check') }}{{ c }}</li>{% endfor %}</ul>{% if no_condominio|length > 6 %}<button type="button" class="botao botao--fantasma botao--pequeno" onclick="document.querySelectorAll('#listaCond .mais-oculto').forEach(l=>l.hidden=false);this.remove()">Ver mais ({{ no_condominio|length - 6 }})</button>{% endif %}{% endif %}</section>{% endif %}
+      <section><h3 style="margin-bottom:.6rem">Descrição</h3><p class="suave descricao" id="descricao" style="max-width:70ch;font-size:1rem;white-space:pre-line">{{ im.descricao }}</p>{% if im.descricao and im.descricao|length > 320 %}<button type="button" class="botao botao--fantasma botao--pequeno" onclick="descricao.classList.add('aberta');this.remove()">Ler mais</button>{% endif %}<p class="pequeno suave" style="margin-top:.6rem">Última atualização: {{ im.atualizado_em|data_br(True) }} · Cód. {{ im.codigo }} · {{ im.visualizacoes }} visualizações</p></section>
+      <section><h3 style="margin-bottom:.8rem">Localização</h3><div class="mapa" id="mapa"></div><p class="pequeno suave" style="margin-top:.5rem">Localização aproximada. O endereço exato é informado após o agendamento da visita.</p>
+        {% if perto %}<h4 class="sub" style="margin-top:1.2rem">Por perto, a até 35 min a pé</h4>
+        <div class="perto">{% for g in perto %}<div class="perto-grupo"><b>{{ g.icone }} {{ g.categoria }}</b><ul>{% for i in g['itens'] %}<li><span>{{ i.nome }}</span><span class="tnum suave">{{ i.texto }} · {{ i.minutos }} min</span></li>{% endfor %}</ul></div>{% endfor %}</div>
+        <p class="pequeno suave">Distâncias em linha reta a partir da localização aproximada do imóvel.</p>{% endif %}</section>
+      <section><h3 style="margin-bottom:.8rem">Perguntas sobre este {{ im.tipo|lower }}</h3><div style="display:grid;gap:.5rem">{% for q, r in perguntas %}<details class="faq"><summary>{{ q }}</summary><p>{{ r }}</p></details>{% endfor %}</div></section>
       <section id="agendar">
         <div class="painel">
           <div class="abas"><button type="button" class="ligada" onclick="aba('visita',this)">Agendar visita</button><button type="button" onclick="aba('proposta',this)">Fazer proposta</button><button type="button" onclick="aba('msg',this)">Enviar mensagem</button></div>
@@ -105,11 +111,32 @@
         <div style="display:grid;gap:.6rem"><a class="botao botao--principal botao--bloco" href="#agendar">Agendar visita</a><a class="botao botao--contorno botao--bloco" href="#agendar" onclick="setTimeout(()=>document.querySelectorAll('.abas button')[1].click(),50)">Fazer proposta</a><a class="botao botao--whatsapp botao--bloco" href="https://wa.me/{{ whatsapp }}?text={{ ('Olá! Tenho interesse no imóvel ' ~ im.titulo ~ ' (' ~ im.codigo ~ ').')|urlencode }}" target="_blank" rel="noopener">{{ ic('whatsapp') }}Falar no WhatsApp</a></div>
         <p class="pequeno suave" style="margin-top:.9rem">Sem fiador: aceitamos seguro-fiança, caução de 3 meses ou título de capitalização.</p>
       </div>
-      {% set resp = im.corretor or im.dono %}
-      <div class="corretor"><span class="avatar">{{ resp.iniciais if resp else 'MR' }}</span><div><b>{{ resp.nome if resp else 'Equipe ' ~ marca }}</b><span>{{ (resp.creci if resp and resp.creci else creci_empresa) }} · responsável pelo anúncio</span>{% if resp and resp.verificado %}<div class="verificado">{{ ic('escudo') }}Identidade verificada</div>{% endif %}</div></div>
+      <div class="anunciante">
+        <div class="pequeno rotulo" style="margin-bottom:.6rem">Quem anuncia este imóvel</div>
+        <div style="display:flex;gap:.8rem;align-items:center"><span class="avatar" style="width:46px;height:46px">{{ resp.iniciais if resp else 'MR' }}</span><div style="min-width:0"><b>{{ resp.nome if resp else 'Equipe ' ~ marca }}</b><div class="pequeno suave">{{ 'Corretor' if resp and resp.papel == 'corretor' else 'Proprietário' if resp and resp.papel == 'proprietario' else 'Imobiliária' }} · {{ (resp.creci if resp and resp.creci else creci_empresa) }}</div>{% if resp and resp.verificado %}<div class="verificado">{{ ic('escudo') }}Identidade verificada</div>{% endif %}</div></div>
+        <div class="nivel"><div><b class="tnum">{{ ativos_anunciante }}</b><span>imóveis ativos</span></div><div><b class="selo-nivel selo-nivel--{{ nivel|lower }}">{{ nivel }}</b><span>nível do anunciante</span></div><div><b class="tnum">{{ resp.criado_em.year if resp else ano }}</b><span>no site desde</span></div></div>
+        <div style="display:grid;gap:.5rem;margin-top:.8rem">
+          <button class="botao botao--contorno botao--bloco" type="button" id="btnTel" onclick="verTelefone({{ im.id }})">{{ ic('telefone') }}Ver telefone</button>
+          {% if resp %}<a class="botao botao--fantasma botao--bloco" href="{{ url_for('site.anunciante', usuario_id=resp.id) }}">Ver todos os imóveis de {{ resp.primeiro_nome }} {{ ic('seta') }}</a>{% endif %}
+        </div>
+        <p class="pequeno suave" style="margin-top:.6rem">Ao continuar, você concorda com os <a href="{{ url_for('site.duvidas') }}#termos" style="color:var(--azul-marca)">termos de uso</a> e a política de privacidade.</p>
+      </div>
+      <div class="cuidados"><b>Cuidados a serem tomados</b><p class="pequeno">Nunca faça pagamento antecipado para reservar um imóvel. Visite antes, confira documentos e assine o contrato pela plataforma. Em caso de suspeita, <a href="#denunciar" style="font-weight:700;color:var(--azul-marca)" onclick="document.getElementById('denunciar').open=true">denuncie</a>.</p>
+        <details id="denunciar" class="faq" style="margin-top:.6rem"><summary>Denunciar anúncio</summary>
+          <form method="post" action="{{ url_for('site.denunciar', imovel_id=im.id) }}" class="form" style="padding-bottom:1rem"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+            <div class="campo-grupo"><label for="dMotivo">Motivo</label><select id="dMotivo" name="motivo">{% for m in motivos %}<option>{{ m }}</option>{% endfor %}</select></div>
+            <div class="campo-grupo"><label for="dDet">Detalhes <span class="opc">(opcional)</span></label><textarea id="dDet" name="detalhes" style="min-height:70px"></textarea></div>
+            <div class="campo-grupo"><label for="dEmail">Seu e-mail <span class="opc">(opcional)</span></label><input id="dEmail" name="email" type="email" value="{{ usuario.email if usuario else '' }}"></div>
+            <button class="botao botao--contorno botao--pequeno" type="submit">Enviar denúncia</button></form></details></div>
     </aside>
   </div>
-  <section class="secao" style="padding-bottom:4rem"><div class="secao-cabeca"><div><div class="rotulo">Você também pode gostar</div><h2>Imóveis parecidos</h2></div></div><div class="grade-3 revelar">{% for s in similares %}{{ cartao(s) }}{% endfor %}</div></section>
+  {% if mesmo_endereco %}<section class="secao" style="padding-bottom:0"><div class="secao-cabeca"><div><div class="rotulo">No mesmo endereço</div><h2>Outras unidades nesta rua</h2></div></div><div class="grade-3 revelar">{% for s in mesmo_endereco %}{{ cartao(s) }}{% endfor %}</div></section>{% endif %}
+  <section class="secao" style="padding-bottom:2rem"><div class="secao-cabeca"><div><div class="rotulo">Você também pode gostar</div><h2>Imóveis parecidos</h2></div></div><div class="grade-3 revelar">{% for s in similares %}{{ cartao(s) }}{% endfor %}</div></section>
+  <section class="relacionadas" style="padding-bottom:4rem">
+    <div><h4>{{ im.tipo }}{{ '' if im.tipo.endswith('s') else 's' }} para alugar nos bairros próximos</h4><ul>{% for b in bairros_perto %}<li><a href="{{ url_for('site.imoveis', tipo=im.tipo, bairro=b) }}">{{ im.tipo }}{{ '' if im.tipo.endswith('s') else 's' }} para alugar em {{ b }}</a></li>{% endfor %}</ul></div>
+    <div><h4>Outros tipos em {{ im.cidade }}</h4><ul>{% for t in TIPOS if t != im.tipo %}<li><a href="{{ url_for('site.imoveis', tipo=t, cidade=im.cidade) }}">{{ t }}{{ '' if t.endswith('s') else 's' }} para alugar em {{ im.cidade }}</a></li>{% endfor %}</ul></div>
+    <div><h4>Buscas relacionadas</h4><ul><li><a href="{{ url_for('site.imoveis', bairro=im.bairro, mobiliado=1) }}">Mobiliados em {{ im.bairro }}</a></li><li><a href="{{ url_for('site.imoveis', bairro=im.bairro, pets=1) }}">Aceitam pets em {{ im.bairro }}</a></li><li><a href="{{ url_for('site.imoveis', bairro=im.bairro, comodidade='Piscina') }}">Com piscina em {{ im.bairro }}</a></li><li><a href="{{ url_for('site.imoveis', bairro=im.bairro, proprietario=1) }}">Direto com o proprietário em {{ im.bairro }}</a></li><li><a href="{{ url_for('site.imoveis', bairro=im.bairro, quartos=im.quartos) }}">{{ im.quartos }}+ quartos em {{ im.bairro }}</a></li></ul></div>
+  </section>
 </div>
 {% endblock %}
 {% block scripts %}
@@ -118,6 +145,9 @@ const FOTOS = {{ im.fotos|map(attribute='url')|list|tojson }}, RESERVAS = {{ im.
 const mapa = SITE.criarMapa('mapa', {centro:[{{ im.lat }}, {{ im.lng }}], zoom:15, scroll:false});
 L.circle([{{ im.lat }}, {{ im.lng }}], {radius:250, color:'#1f6feb', fillColor:'#1f6feb', fillOpacity:.14, weight:2}).addTo(mapa);
 L.marker([{{ im.lat }}, {{ im.lng }}], {icon:SITE.iconePreco({id:{{ im.id }}, preco:{{ im.preco }}})}).addTo(mapa);
+const PERTO = {{ perto|tojson }};
+PERTO.forEach(g => g.itens.slice(0,2).forEach(i => L.marker([i.lat, i.lng], {icon: L.divIcon({className:'', html:`<span class="poi" title="${SITE.esc(i.nome)}">${g.icone}</span>`, iconSize:[0,0]}), keyboard:false}).bindTooltip(`${SITE.esc(i.nome)} · ${i.texto}`, {direction:'top', offset:[0,-14]}).addTo(mapa)));
+async function verTelefone(id){ const b = document.getElementById('btnTel'); b.disabled = true; try{ const r = await fetch(`/imovel/${id}/telefone`, {method:'POST', headers:{'X-CSRF': SITE.csrf()}}); const d = await r.json(); b.outerHTML = `<a class="botao botao--contorno botao--bloco" href="tel:${d.telefone.replace(/[^+\d]/g,'')}">${d.telefone}</a>`; }catch(e){ b.disabled = false; SITE.toast('Não foi possível obter o telefone.', true); } }
 const d = new Date(); d.setDate(d.getDate()+1); vData.value = d.toISOString().slice(0,10); const i = new Date(d.getTime()+14*864e5); pInicio.value = i.toISOString().slice(0,10);
 function aba(k, btn){ document.querySelectorAll('.abas button').forEach(b=>b.classList.remove('ligada')); btn.classList.add('ligada'); fVisita.hidden = k!=='visita'; fProposta.hidden = k!=='proposta'; fMsg.hidden = k!=='msg'; }
 function abrir(n){ const src = FOTOS[n] || FOTOS[0]; if(!src) return; const lb = document.createElement('div'); lb.className='lightbox'; lb.innerHTML = `<img src="${src}" data-reserva="${RESERVAS[n]||''}" onerror="if(this.dataset.reserva&&this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt=""><button aria-label="Fechar">✕</button>`; lb.addEventListener('click', ()=>lb.remove()); document.body.appendChild(lb); }

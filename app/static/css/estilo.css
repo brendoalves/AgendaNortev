@@ -379,7 +379,8 @@ details.faq p{padding-bottom:1.1rem;color:var(--texto-suave)}
 /* ===== recursos inspirados em portais (alertas, verificado, buscas relacionadas, cookies) ===== */
 .verificado{display:inline-flex;align-items:center;gap:.3rem;font-size:.74rem;font-weight:700;color:var(--azul-marca)}
 .verificado svg{width:14px;height:14px}
-.cartao .verificado{position:absolute;right:.7rem;bottom:.7rem;background:rgba(255,255,255,.95);border-radius:var(--raio-pilula);padding:.2rem .5rem;z-index:2}
+.cartao .verificado{position:absolute;left:.8rem;bottom:.8rem;background:rgba(255,255,255,.95);border-radius:var(--raio-pilula);padding:.2rem .55rem;z-index:2}
+.cartao--linha .verificado{left:auto;right:.7rem;bottom:.7rem}
 .cartao .corpo .extra{font-size:.78rem;color:var(--texto-suave)}
 .relacionadas{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
 .relacionadas h4{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave);margin-bottom:.6rem}
@@ -413,3 +414,23 @@ details.faq p{padding-bottom:1.1rem;color:var(--texto-suave)}
 @media (max-width:960px){.heroi--claro .busca{border-radius:var(--raio-card)}.heroi--claro .busca .botao{border-radius:var(--raio-botao)}.heroi--claro .heroi-midia{border-radius:var(--raio-bloco);aspect-ratio:16/10}}
 .heroi--claro .heroi-midia .selo{background:rgba(255,255,255,.94);color:var(--texto);border-color:transparent;box-shadow:var(--sombra)}
 .heroi--claro .heroi-midia .selo b{color:var(--texto)}
+
+/* ===== página do imóvel: características, por perto, anunciante, cuidados ===== */
+.sub{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave);margin:.9rem 0 .5rem;font-weight:700}
+.descricao{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.descricao.aberta{display:block;-webkit-line-clamp:none}
+.perto{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem 1.4rem;margin:.6rem 0}
+.perto-grupo b{display:block;font-size:.9rem;margin-bottom:.3rem}
+.perto-grupo ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem;font-size:.88rem}
+.perto-grupo li{display:flex;justify-content:space-between;gap:.6rem}
+.perto-grupo li span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poi{font-size:15px;translate:-50% -50%;display:inline-block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.anunciante{background:var(--superficie);border-radius:var(--raio-card);box-shadow:var(--sombra);padding:1.2rem 1.3rem;border:1px solid var(--linha-suave)}
+.nivel{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--linha-suave);text-align:center}
+.nivel b{display:block;font-size:1.05rem}.nivel span{font-size:.72rem;color:var(--texto-suave)}
+.selo-nivel{display:inline-block;padding:.1rem .55rem;border-radius:var(--raio-pilula);font-size:.8rem!important}
+.selo-nivel--ouro{background:#fff1c2;color:#7a5200}.selo-nivel--prata{background:#e9edf3;color:#3f4a5c}.selo-nivel--bronze{background:#f6e3d3;color:#7a4418}
+.cuidados{background:var(--papel);border:1px solid var(--linha-suave);border-radius:var(--raio-card);padding:1rem 1.2rem;font-size:.9rem}
+.cuidados b{display:block;margin-bottom:.3rem}
+.cuidados details.faq{background:transparent;border:0;padding:0}
+.cuidados details.faq summary{padding:.4rem 0;font-size:.88rem;color:var(--azul-marca)}

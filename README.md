@@ -31,7 +31,8 @@ Produção: `gunicorn -w 2 -b 0.0.0.0:8000 run:app` atrás de um proxy (Nginx). 
 **Público**
 - `/` início: busca, destaques, mapa interativo com pinos de preço, bloco para proprietários, números, depoimentos, chamada para corretores.
 - `/imoveis` busca com mapa (Leaflet + OpenStreetMap): filtros por bairro, tipo, preço, quartos, banheiros, vagas, área, comodidade, mobiliado, pets, direto com o proprietário, favoritos; ordenação; paginação ("Ver mais imóveis"); "Buscar nesta área"; lista e mapa sincronizados; **alerta desta busca**; buscas relacionadas por tipo e bairro (SEO).
-- `/imovel/<id>` página do imóvel: galeria, valores com total mensal, comodidades, mapa, **agendar visita**, **fazer proposta**, **enviar mensagem**, WhatsApp.
+- `/imovel/<id>` página do imóvel: galeria, valores com total mensal, características separadas (no imóvel / no condomínio), descrição com "ler mais", mapa com **"Por perto"** (shoppings, praias, parques, hospitais, transporte, escolas, com distância e minutos a pé), perguntas automáticas sobre o anúncio, **agendar visita**, **fazer proposta**, **enviar mensagem**, WhatsApp, **ver telefone** (vira lead), compartilhar, cartão do anunciante com nível e estoque, cuidados e **denunciar anúncio**, outras unidades na mesma rua, bairros próximos e buscas relacionadas.
+- `/anunciante/<id>` estoque do corretor ou proprietário, com mapa.
 - `/anunciar` (simulador de aluguel e planos), `/corretor` (cadastro de corretor parceiro com CRECI e bairros), `/sobre`, `/como-funciona`, `/duvidas`, `/contato`.
 
 **Conta e portal** (`/entrar`, `/criar-conta`, `/portal`)
@@ -55,7 +56,7 @@ Produção: `gunicorn -w 2 -b 0.0.0.0:8000 run:app` atrás de um proxy (Nginx). 
 
 Arquivo: `app/integracoes/multcrm.py`.
 
-1. Toda ação relevante gera um **evento** na tabela `eventos_crm` (padrão *outbox*): `lead.criado`, `alerta.criado`, `visita.agendada`, `visita.atualizada`, `proposta.enviada`, `proposta.atualizada`, `mensagem.recebida`, `contato.recebido`, `corretor.cadastrado`, `corretor.atualizado`, `imovel.publicado`, `imovel.atualizado`.
+1. Toda ação relevante gera um **evento** na tabela `eventos_crm` (padrão *outbox*): `lead.criado`, `alerta.criado`, `telefone.visto`, `denuncia.recebida`, `visita.agendada`, `visita.atualizada`, `proposta.enviada`, `proposta.atualizada`, `mensagem.recebida`, `contato.recebido`, `corretor.cadastrado`, `corretor.atualizado`, `imovel.publicado`, `imovel.atualizado`.
 2. Com `MULTCRM_URL` e `MULTCRM_TOKEN` definidos, o evento é enviado na hora (`POST {MULTCRM_URL}/eventos`, JSON `{tipo, dados}`, `Authorization: Bearer`). Sem configuração, fica **pendente** na fila e aparece no portal do admin.
 3. `flask crm-sync` reenvia pendentes e falhas (agende no cron). `flask semear --forcar` recria a base de demonstração. `flask criar-admin email senha` cria um administrador.
 4. O MultCRM pode avisar o site por webhook: `compromisso.atualizado` (muda status da visita), `contato.atualizado`, `proposta.atualizada`, `imovel.atualizado`.
@@ -70,6 +71,7 @@ app/
   __init__.py        fábrica da aplicação
   modelos.py         Usuario, Imovel, Foto, Contato, Visita, Proposta, Mensagem, CadastroCorretor, Documento, EventoCRM
   dados_demo.py/json bairros, tipos, comodidades, FAQ e carga de demonstração
+  pontos_interesse.py pontos de interesse de Fortaleza para a seção "Por perto"
   utilitarios.py     filtros Jinja, sessão, CSRF, upload de fotos
   comandos.py        comandos flask (crm-sync, semear, criar-admin)
   integracoes/multcrm.py

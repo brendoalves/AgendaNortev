@@ -4,8 +4,8 @@
   <a class="midia" href="{{ url_for('site.imovel', imovel_id=im.id) }}" aria-label="{{ im.titulo }}">
     <img src="{{ im.foto_url(0) }}" data-reserva="{{ im.foto_reserva(0) }}" onerror="if(this.dataset.reserva&&this.src!==this.dataset.reserva){this.src=this.dataset.reserva}else{this.onerror=null}" alt="{{ im.titulo }}" loading="lazy">
     {% if im.destaque %}<span class="etiqueta etiqueta--agua">Destaque</span>{% elif im.mobiliado %}<span class="etiqueta">Mobiliado</span>{% endif %}
+    {% set resp = im.corretor or im.dono %}{% if resp and resp.verificado %}<span class="verificado" title="Identidade do anunciante conferida">{{ ic('escudo') }}Verificado</span>{% endif %}
   </a>
-  {% set resp = im.corretor or im.dono %}{% if resp and resp.verificado %}<span class="verificado" title="Identidade do anunciante conferida">{{ ic('escudo') }}Verificado</span>{% endif %}
   <button class="favorito {{ 'ligado' if usuario and im in usuario.favoritos }}" data-id="{{ im.id }}" aria-label="Favoritar" type="button" onclick="SITE.favoritar(this, {{ im.id }})">{{ ic('coracao') }}</button>
   <div class="corpo">
     <div class="onde">{{ ic('pino') }}{{ im.bairro }}, {{ im.cidade }}</div>
