@@ -13,8 +13,24 @@
   const reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- reserva vetorial (IBGE) ---------- */
-  let geoPromessa = null;
-  const carregarGeo = () => geoPromessa || (geoPromessa = fetch('/static/geo/rmf.json').then(r => r.json()).catch(() => null));
+  const cache = {};
+  const carregar = (nome) => cache[nome] || (cache[nome] = fetch(`/static/geo/${nome}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+  const carregarGeo = () => carregar('rmf');
+  const ESTILO_VIAS = {motorway:{color:'#f0c36d',weight:3.2}, trunk:{color:'#f3cf87',weight:2.8}, primary:{color:'#ffffff',weight:2.4}, secondary:{color:'#ffffff',weight:1.4}, costa:{color:'#7fb2d9',weight:1.4}};
+  async function camadasDetalhe(mapa, grupo){
+    // camadas opcionais baixadas por ferramentas/baixar_geo.py (OpenStreetMap): água/parques, vias e bairros
+    const [agua, vias, bairros] = await Promise.all([carregar('agua'), carregar('vias'), carregar('bairros')]);
+    if(agua) L.geoJSON(agua, {interactive:false, style: f => f.properties.classe === 'agua' ? {color:'#9cc6e6', weight:1, fillColor:'#cfe3f5', fillOpacity:1} : f.properties.classe === 'parque' ? {color:'#b9dcb9', weight:1, fillColor:'#d5ecd9', fillOpacity:1} : {color:'#d6dbe4', weight:1, fillColor:'#e8ebf0', fillOpacity:1}}).addTo(grupo);
+    if(bairros){
+      const camadaBairros = L.geoJSON(bairros, {interactive:false, style: {color:'#b7c6dd', weight:.9, fill:false, dashArray:'3 3'}});
+      const rotulos = L.layerGroup(); bairros.features.forEach(f => { const c = centroide(f); if(f.properties.nome) rotulo(f.properties.nome, c[0], c[1], 'rotulo-mapa--bairro').addTo(rotulos); });
+      const ajustar = () => { const z = mapa.getZoom(); const on = z >= 13; [camadaBairros, rotulos].forEach(l => { if(on && !mapa.hasLayer(l)) l.addTo(mapa); if(!on && mapa.hasLayer(l)) mapa.removeLayer(l); }); };
+      mapa.on('zoomend', ajustar); ajustar();
+      S._bairrosGeo = bairros;
+    }
+    if(vias) L.geoJSON(vias, {interactive:false, style: f => Object.assign({opacity:.95, lineCap:'round'}, ESTILO_VIAS[f.properties.classe] || {color:'#fff', weight:1})}).addTo(grupo);
+    return !!(agua || vias || bairros);
+  }
   const rotulo = (texto, lat, lng, classe) => L.marker([lat, lng], {icon: L.divIcon({className:'', html:`<span class="rotulo-mapa ${classe||''}">${S.esc(texto)}</span>`, iconSize:[0,0]}), interactive:false, keyboard:false});
   const centroide = (f) => { const g = f.geometry; const anel = g.type === 'MultiPolygon' ? g.coordinates.sort((a,b)=>b[0].length-a[0].length)[0][0] : g.coordinates[0]; let x=0,y=0; anel.forEach(p => { x+=p[0]; y+=p[1]; }); return [y/anel.length, x/anel.length]; };
   async function ativarReserva(mapa, el){
@@ -26,11 +42,15 @@
       L.geoJSON(geo, {style: f => ({color: '#9fb6d8', weight: f.properties.nome === 'Fortaleza' ? 1.6 : 1, fillColor: f.properties.nome === 'Fortaleza' ? '#f7f9fc' : '#eef2f7', fillOpacity: 1, opacity: .9}), interactive:false}).addTo(grupo);
       geo.features.forEach(f => { const c = centroide(f); rotulo(f.properties.nome, c[0], c[1], f.properties.nome === 'Fortaleza' ? 'rotulo-mapa--cidade' : 'rotulo-mapa--municipio').addTo(grupo); });
     }
-    const bairros = L.layerGroup();
-    S.BAIRROS_ROTULOS.forEach(([n,lat,lng]) => rotulo(n, lat, lng, 'rotulo-mapa--bairro').addTo(bairros));
-    const ajustar = () => { const z = mapa.getZoom(); if(z >= 13) { if(!mapa.hasLayer(bairros)) bairros.addTo(mapa); } else if(mapa.hasLayer(bairros)) mapa.removeLayer(bairros); el.classList.toggle('mapa--longe', z < 11); };
-    mapa.on('zoomend', ajustar); ajustar();
-    const nota = document.createElement('div'); nota.className = 'mapa-nota'; nota.textContent = 'Mapa vetorial · limites IBGE · sem conexão com os tiles'; el.appendChild(nota);
+    const detalhado = await camadasDetalhe(mapa, grupo);
+    if(!detalhado){
+      const bairros = L.layerGroup();
+      S.BAIRROS_ROTULOS.forEach(([n,lat,lng]) => rotulo(n, lat, lng, 'rotulo-mapa--bairro').addTo(bairros));
+      const ajustar = () => { const z = mapa.getZoom(); if(z >= 13) { if(!mapa.hasLayer(bairros)) bairros.addTo(mapa); } else if(mapa.hasLayer(bairros)) mapa.removeLayer(bairros); };
+      mapa.on('zoomend', ajustar); ajustar();
+    }
+    mapa.on('zoomend', () => el.classList.toggle('mapa--longe', mapa.getZoom() < 11));
+    const nota = document.createElement('div'); nota.className = 'mapa-nota'; nota.textContent = detalhado ? 'Mapa vetorial · IBGE + OpenStreetMap' : 'Mapa vetorial · limites IBGE'; el.appendChild(nota);
   }
 
   /* ---------- criação ---------- */
@@ -54,6 +74,16 @@
       new Loc({position:'topright'}).addTo(mapa);
     }
     return mapa;
+  };
+
+  /* ---------- contorno do bairro escolhido (quando bairros.json existir) ---------- */
+  S.destacarBairro = async (mapa, nome) => {
+    if(!nome) return null;
+    const bairros = await carregar('bairros'); if(!bairros) return null;
+    const norm = t => (t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const f = bairros.features.find(x => norm(x.properties.nome) === norm(nome)); if(!f) return null;
+    const camada = L.geoJSON(f, {interactive:false, style:{color:'#1f6feb', weight:2.5, fillColor:'#1f6feb', fillOpacity:.07, dashArray:'6 4'}}).addTo(mapa);
+    mapa.fitBounds(camada.getBounds().pad(.08)); return camada;
   };
 
   /* ---------- pinos ---------- */

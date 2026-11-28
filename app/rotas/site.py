@@ -135,6 +135,41 @@ def imoveis():
                            por_tipo=[x for x in por_tipo if x[1]], por_bairro=por_bairro, cidade=cidade)
 
 
+def _slug(t):
+    import unicodedata, re as _re
+    t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode()
+    return _re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+
+
+def _por_slug(valores, slug):
+    return next((v for v in valores if _slug(v) == slug), None)
+
+
+@bp.route("/imoveis-para-alugar/<cidade>/")
+@bp.route("/imoveis-para-alugar/<cidade>/<bairro>/")
+@bp.route("/<tipo_slug>-para-alugar/<cidade>/")
+@bp.route("/<tipo_slug>-para-alugar/<cidade>/<bairro>/")
+def imoveis_seo(cidade, bairro=None, tipo_slug=None):
+    """URLs amigáveis no padrão dos portais: /apartamentos-para-alugar/fortaleza/aldeota/."""
+    cidades = sorted({b["cidade"] for b in BAIRROS.values()})
+    args = {}
+    c = _por_slug(cidades, cidade)
+    if not c:
+        abort(404)
+    args["cidade"] = c
+    if bairro:
+        b = _por_slug(list(BAIRROS), bairro)
+        if not b:
+            abort(404)
+        args["bairro"] = b
+    if tipo_slug:
+        t = next((t for t in TIPOS if _slug(t) + "s" == tipo_slug or _slug(t) == tipo_slug), None)
+        if not t:
+            abort(404)
+        args["tipo"] = t
+    return redirect(url_for("site.imoveis", **args), code=302)
+
+
 @bp.post("/alertas")
 def criar_alerta():
     """Cria um alerta desta busca (recebe novidades por e-mail/WhatsApp) e registra o lead no CRM."""

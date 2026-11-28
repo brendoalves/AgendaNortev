@@ -33,6 +33,7 @@ Produção: `gunicorn -w 2 -b 0.0.0.0:8000 run:app` atrás de um proxy (Nginx). 
 - `/imoveis` busca com mapa (Leaflet + OpenStreetMap): filtros por bairro, tipo, preço, quartos, banheiros, vagas, área, comodidade, mobiliado, pets, direto com o proprietário, favoritos; ordenação; paginação ("Ver mais imóveis"); "Buscar nesta área"; lista e mapa sincronizados; **alerta desta busca**; buscas relacionadas por tipo e bairro (SEO).
 - `/imovel/<id>` página do imóvel: galeria, valores com total mensal, características separadas (no imóvel / no condomínio), descrição com "ler mais", mapa com **"Por perto"** (shoppings, praias, parques, hospitais, transporte, escolas, com distância e minutos a pé), perguntas automáticas sobre o anúncio, **agendar visita**, **fazer proposta**, **enviar mensagem**, WhatsApp, **ver telefone** (vira lead), compartilhar, cartão do anunciante com nível e estoque, cuidados e **denunciar anúncio**, outras unidades na mesma rua, bairros próximos e buscas relacionadas.
 - `/anunciante/<id>` estoque do corretor ou proprietário, com mapa.
+- URLs amigáveis (SEO) no padrão dos portais: `/imoveis-para-alugar/fortaleza/aldeota/`, `/apartamentos-para-alugar/fortaleza/meireles/`, `/casas-para-alugar/eusebio/`.
 - `/anunciar` (simulador de aluguel e planos), `/corretor` (cadastro de corretor parceiro com CRECI e bairros), `/sobre`, `/como-funciona`, `/duvidas`, `/contato`.
 
 **Conta e portal** (`/entrar`, `/criar-conta`, `/portal`)
@@ -50,6 +51,7 @@ Produção: `gunicorn -w 2 -b 0.0.0.0:8000 run:app` atrás de um proxy (Nginx). 
 
 - Base: tiles do OpenStreetMap, suavizados por CSS para combinar com a identidade. Pinos com o preço, agrupamento automático (Leaflet.markercluster) até o zoom de bairro, animação de entrada, botão "perto de mim", escala.
 - Reserva vetorial: se os tiles não carregarem (sem internet ou bloqueio de rede), o mapa desenha Fortaleza e os 19 municípios da região metropolitana a partir das **malhas oficiais do IBGE** (`app/static/geo/rmf.json`, 77 KB), com mar, rótulos de municípios e de bairros. Proporções reais.
+- Camadas de detalhe (opcionais): rode `python ferramentas/baixar_geo.py` em uma máquina com internet livre. O script baixa do OpenStreetMap os limites dos bairros de Fortaleza, vias principais, orla, lagoas e parques e grava `bairros.json`, `vias.json` e `agua.json` em `app/static/geo/`. Com eles, o mapa de reserva fica completo e a busca passa a contornar o bairro filtrado no mapa real.
 - Para trocar o estilo do mapa por um provedor próprio (Mapbox, MapTiler), mude a URL em `app/static/js/mapa.js`.
 
 ## Integração com o MultCRM

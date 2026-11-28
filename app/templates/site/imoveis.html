@@ -95,7 +95,7 @@ document.getElementById('selOrdem').addEventListener('change', e => { document.g
 const mapa = SITE.criarMapa('mapa', {zoom:13});
 const camada = SITE.marcadores(mapa, lista, (id, on) => { const c = document.querySelector(`.cartao[data-id="${id}"]`); if(c){ c.classList.toggle('ativo', on); if(on) c.scrollIntoView({block:'nearest', behavior:'smooth'}); } });
 {% if filtros.bbox %}mapa.fitBounds(L.latLngBounds([[{{ filtros.bbox.split(',')[0] }},{{ filtros.bbox.split(',')[1] }}],[{{ filtros.bbox.split(',')[2] }},{{ filtros.bbox.split(',')[3] }}]]));
-{% elif filtros.bairro and filtros.bairro in BAIRROS %}mapa.setView([B[{{ filtros.bairro|tojson }}].lat, B[{{ filtros.bairro|tojson }}].lng], 15);
+{% elif filtros.bairro and filtros.bairro in BAIRROS %}mapa.setView([B[{{ filtros.bairro|tojson }}].lat, B[{{ filtros.bairro|tojson }}].lng], 15); SITE.destacarBairro(mapa, {{ filtros.bairro|tojson }});
 {% elif filtros.tipo or filtros.preco_max or filtros.quartos or filtros.vagas or filtros.mobiliado or filtros.pets or filtros.favoritos %}if(lista.length) mapa.fitBounds(camada.grupo.getBounds().pad(.12), {maxZoom:15});
 {% else %}mapa.setView(SITE.CENTRO, 12.5);{% endif %}
 let mexeu = false; mapa.on('dragstart zoomstart', () => { mexeu = true; }); mapa.on('moveend', () => { if(mexeu) btnArea.hidden = false; });
